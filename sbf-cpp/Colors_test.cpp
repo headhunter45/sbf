@@ -1,7 +1,9 @@
 ﻿#include "Colors.h"
 
+#include <cstdint>
 #include <iostream>
 #include <regex>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <vector>

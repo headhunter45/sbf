@@ -1,6 +1,7 @@
 ﻿#define _XOPEN_SOURCE_EXTENDED
 #include "test.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <iostream>

@@ -1,5 +1,6 @@
 #include "Random.h"
 
+#include <cstdlib>
 #include <random>
 
 namespace SBF {

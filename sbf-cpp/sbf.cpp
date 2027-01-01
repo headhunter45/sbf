@@ -1,6 +1,7 @@
 #include "sbf.h"
 
 #define _XOPEN_SOURCE_EXTENDED
+#include <clocale>
 #include <cstdio>
 #include <iostream>
 #include <string>

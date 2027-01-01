@@ -1,5 +1,6 @@
 #include "Menus.h"
 
+#include <cstdint>
 #include <iostream>
 #include <regex>
 #include <sstream>
