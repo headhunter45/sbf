@@ -62,7 +62,7 @@ TestResults test_FreebieType_operator_extract() {
       vector<TestTuple<string, FreebieType>>({
           make_test<string, FreebieType>("should print an invalid freebie",
                                          "Freebie: {id: 16, cost: 42, name: \"asdf\", label: \"fdsa\"}",
-                                         make_tuple((FreebieType){16, 42, "asdf", "fdsa"})),
+                                         make_tuple(FreebieType{16, 42, "asdf", "fdsa"})),
           make_test<string, FreebieType>("should print the unknown freebie",
                                          "Freebie: {id: 0, cost: 0, name: \"\", label: \"\"}",
                                          make_tuple(kFreebieUnknown)),
@@ -110,7 +110,7 @@ TestResults test_FreebieType_operator_equal_to() {
               true,
               make_tuple(
                   kFreebieAbility,
-                  (FreebieType){kFreebieAbilityId, kFreebieAbilityCost, kFreebieAbilityName, kFreebieAbilityLabel})),
+                  FreebieType{kFreebieAbilityId, kFreebieAbilityCost, kFreebieAbilityName, kFreebieAbilityLabel})),
           make_test<bool, FreebieType, FreebieType>("should return false when comparing two different freebies",
                                                     false,
                                                     make_tuple(kFreebieHumanity, kFreebieVirtue)),
@@ -130,7 +130,7 @@ TestResults test_FreebieType_operator_not_equal_to() {
               false,
               make_tuple(
                   kFreebieAbility,
-                  (FreebieType){kFreebieAbilityId, kFreebieAbilityCost, kFreebieAbilityName, kFreebieAbilityLabel})),
+                  FreebieType{kFreebieAbilityId, kFreebieAbilityCost, kFreebieAbilityName, kFreebieAbilityLabel})),
           make_test<bool, FreebieType, FreebieType>("should return true when comparing two different freebies",
                                                     true,
                                                     make_tuple(kFreebieHumanity, kFreebieVirtue)),

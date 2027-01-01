@@ -80,7 +80,7 @@ TestResults test_RankType_operator_extract() {
       fnToTest,
       vector<TestTuple<string, RankType>>({
           make_test<string, RankType>(
-              "should print an invalid rank", "Rank: {id: 0, label: \"\"}", make_tuple((RankType){0, ""})),
+              "should print an invalid rank", "Rank: {id: 0, label: \"\"}", make_tuple(RankType{0, ""})),
           make_test<string, RankType>(
               "should print primary", "Rank: {id: 1, label: \"Primary\"}", make_tuple(kRankPrimary)),
           make_test<string, RankType>(
