@@ -192,7 +192,7 @@ TestResults test_DerangementType_operator_extract() {
           make_test<string, DerangementType>(
               "should print an unknown derangement",
               "Derangement: {id: 0, label: \"MyLabel\", description: \"My Description\", textColor: 5}",
-              make_tuple((DerangementType){0, "MyLabel", "My Description", 5})),
+              make_tuple(DerangementType{0, "MyLabel", "My Description", 5})),
       })));
 }
 
