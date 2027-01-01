@@ -10,6 +10,7 @@
  ***************************************************************************************/
 #include <cstdint>
 #include <ostream>
+#include <string>
 #include <vector>
 
 /** \addtogroup Abilities
