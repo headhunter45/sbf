@@ -1,5 +1,6 @@
 ﻿#include "Abilities.h"
 
+#include <algorithm>
 #include <iostream>
 #include <string>
 

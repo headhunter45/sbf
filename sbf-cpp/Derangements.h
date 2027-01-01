@@ -9,6 +9,7 @@
  * Copyright 2023 Tom Hicks
  * Licensed under the MIT license see the LICENSE file for details.
  ***************************************************************************************/
+#include <cstdint>
 #include <string>
 #include <vector>
 

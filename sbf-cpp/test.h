@@ -9,6 +9,7 @@
  * Licensed under the MIT license see the LICENSE file for details.
  ***************************************************************************************/
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <iostream>

@@ -1,5 +1,7 @@
 ﻿#include "Colors.h"
 
+#include <cstdint>
+
 namespace SBF {
 
 uint8_t g_foreground_color = kColorDefaultForeground;
