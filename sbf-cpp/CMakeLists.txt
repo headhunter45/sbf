@@ -16,8 +16,8 @@ target_link_libraries(sbf PRIVATE sbf_core)
 install(TARGETS sbf RUNTIME DESTINATION .)
 
 if(BUILD_TESTING)
-  # The JTest commit the tests are built with.
-  set(SBF_JTEST_TAG 3bded43a71cd17ffaaf6e31b18062e64dbddfd5e)
+  # The JTest version the tests are built with.
+  set(SBF_JTEST_TAG v0.1.0)
   include(FetchContent)
   FetchContent_Declare(JTest
     GIT_REPOSITORY https://github.com/headhunter45/JTest.git
