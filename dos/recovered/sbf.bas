@@ -69,8 +69,7 @@ DO
     CASE 7
       VehicleGenerator
   END SELECT
-LOOP WHILE choice <> 0
-END
+LOOP UNTIL choice = 0
 
 SUB CharacterGenerator
   DIM disciplines(3) AS STRING * 14
@@ -121,7 +120,7 @@ SUB CharacterGenerator
     IF sexChoice = 0 THEN
       sexChoice = INT(RND * 2) + 1
     END IF
-  LOOP WHILE sexChoice <> 1 AND sexChoice <> 2
+  LOOP UNTIL sexChoice = 1 OR sexChoice = 2
   IF sexChoice = 1 THEN
     sex$ = "Male  "
   ELSE
@@ -1512,8 +1511,8 @@ SUB CharacterGenerator
     PRINT #1, "| Name: "; charName; "| Sex: "; sex$; "     Generation:"; 13 - generation;
     IF 13 - generation < 10 THEN
       PRINT #1, " ";
-      PRINT #1, "       |"
     END IF
+    PRINT #1, "       |"
     PRINT #1, "| Clan: "; clan$; "                    | Age: "; age; " |"
     PRINT #1, "|--------------------------------------| Player: "; player; " |"
     PRINT #1, "|              Attributes              | Chronicle: "; chronicle; " |"
@@ -1662,8 +1661,8 @@ SUB CombatComputer
     PRINT
   NEXT i
   PRINT "<<<<<<<<<<<<<<<<<<<<<<<<<<PRESS ANY KEY TO CONTINUE>>>>>>>>>>>>>>>>>>>>>>>>>>>"
-  DO
-  LOOP WHILE INKEY$ = ""
+  DO WHILE INKEY$ = ""
+  LOOP
 END SUB
 
 SUB ChooseDerangement
@@ -1757,8 +1756,8 @@ SUB DiceRoller
   PRINT "Net Successes:", net
   PRINT
   PRINT "<<<<<<<<<<<<<<<<<<<<PRESS ANY KEY TO CONTINUE>>>>>>>>>>>>>>>>>>>>"
-  DO
-  LOOP WHILE INKEY$ = ""
+  DO WHILE INKEY$ = ""
+  LOOP
 END SUB
 
 SUB RandomCharacter
@@ -1785,7 +1784,7 @@ SUB RandomCharacter
     IF sexChoice = 0 THEN
       sexChoice = INT(RND * 2) + 1
     END IF
-  LOOP WHILE sexChoice <> 1 AND sexChoice <> 2
+  LOOP UNTIL sexChoice = 1 OR sexChoice = 2
   IF sexChoice = 1 THEN
     sex$ = "Male  "
   ELSE
@@ -2990,8 +2989,8 @@ SUB VehicleGenerator
   PRINT "ฬออออออออออออออออออออออออออออออออออออออสอออออออออออออออออออออออออออออออออออออออน"
   PRINT "บ                        <<PRESS ANY KEY TO CONTINUE>>                         บ"
   PRINT "ศออออออออออออออออออออออออออออออออออออออสอออออออออออออออออออออออออออออออออออออออผ"
-  DO
-  LOOP WHILE INKEY$ = ""
+  DO WHILE INKEY$ = ""
+  LOOP
   CLS
   PRINT "ษออออออออออออออออออออออออออออออออออออออหอออออออออออออออออออออออออออออออออออออออป"
   PRINT "บ Name: "; weaponName(3); " บ Fire Arc: "; weaponArc(3); " บ"
@@ -3004,8 +3003,8 @@ SUB VehicleGenerator
   PRINT "ฬออออออออออออออออออออออออออออออออออออออสอออออออออออออออออออออออออออออออออออออออน"
   PRINT "บ                        <<PRESS ANY KEY TO CONTINUE>>                         บ"
   PRINT "ศออออออออออออออออออออออออออออออออออออออสอออออออออออออออออออออออออออออออออออออออผ"
-  DO
-  LOOP WHILE INKEY$ = ""
+  DO WHILE INKEY$ = ""
+  LOOP
   INPUT "What directory do you want to save the file to?  Default is c:\windows\desktop"; directory$
   IF directory$ = "" THEN
     directory$ = "C:\WINDOWS\DESKTOP\"

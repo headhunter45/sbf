@@ -67,7 +67,7 @@ DO WHILE answer$ <> "Y"
     IF sexChoice = 0 THEN
       sexChoice = INT(RND * 2) + 1
     END IF
-  LOOP WHILE sexChoice <> 1 AND sexChoice <> 2
+  LOOP UNTIL sexChoice = 1 OR sexChoice = 2
   IF sexChoice = 1 THEN
     sex$ = "Male  "
   ELSE
@@ -775,8 +775,8 @@ DO WHILE answer$ <> "Y"
         END IF
         IF choice = 10 THEN
           subterfuge = subterfuge + 1
-          PRINT "0  Random"
         END IF
+        PRINT "0  Random"
         primaryAbilityPoints = primaryAbilityPoints - 1
       NEXT i
     CASE 2
@@ -1213,8 +1213,8 @@ DO WHILE answer$ <> "Y"
   PRINT "Streetwise:"; streetwise
   PRINT "Subterfuge:"; subterfuge
   PRINT "PRESS ANY KEY TO CONTINUE"
-  DO
-  LOOP WHILE INKEY$ = ""
+  DO WHILE INKEY$ = ""
+  LOOP
   CLS
   PRINT "Your Skills are:"
   PRINT "Animal Ken:"; animalKen
@@ -1228,8 +1228,8 @@ DO WHILE answer$ <> "Y"
   PRINT "Stealth:"; stealth
   PRINT "Survival"; survival
   PRINT "PRESS ANY KEY TO CONTINUE"
-  DO
-  LOOP WHILE INKEY$ = ""
+  DO WHILE INKEY$ = ""
+  LOOP
   CLS
   PRINT "Your Knowledges are:"
   PRINT "Bureaucracy:"; bureaucracy
@@ -1243,8 +1243,8 @@ DO WHILE answer$ <> "Y"
   PRINT "Politics:"; politics
   PRINT "Science:"; science
   PRINT "PRESS ANY KEY TO CONTINUE"
-  DO
-  LOOP WHILE INKEY$ = ""
+  DO WHILE INKEY$ = ""
+  LOOP
   CLS
   INPUT "Is this okay? (Y/N)"; answer$
   answer$ = UCASE$(answer$)
@@ -1616,8 +1616,8 @@ IF UCASE$(answer$) = "Y" THEN
   PRINT #1, "| Name: "; charName; "| Sex: "; sex$; "     Generation:"; 13 - generation;
   IF 13 - generation < 10 THEN
     PRINT #1, " ";
-    PRINT #1, "       |"
   END IF
+  PRINT #1, "       |"
   PRINT #1, "| Clan: "; clan$; "                    | Age: "; age; " |"
   PRINT #1, "|--------------------------------------| Player: "; player; " |"
   PRINT #1, "|              Attributes              | Chronicle: "; chronicle; " |"
@@ -1660,7 +1660,6 @@ IF UCASE$(answer$) = "Y" THEN
   PRINT #2, "\------------------------------------------------------------------------------/"
   CLOSE #2
 END IF
-END
 
 SUB ChooseDerangement
   COLOR 4
