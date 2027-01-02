@@ -14,8 +14,9 @@
 ### Changed
 
 - The game notes from `TODO.md` are in `docs/game-reference.md`.
-- The tests use JTest, which CMake downloads, instead of a copy of an early version of TinyTest. `make test` runs them with CMake.
+- The tests use JTest, which CMake downloads, instead of a copy of an early version of TinyTest.
 
 ### Removed
 
 - The Bazel build.
+- The `Makefile`, which no longer compiled. Use CMake.

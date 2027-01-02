@@ -15,4 +15,9 @@ tags:
 
 # Move the Mac app and docs to CMake
 
-From `sbf-cpp/TODO.md`: build the Mac app and the Doxygen docs. It asked for Bazel, which is gone. The old `Makefile` still does both, so it can be deleted after this.
+From `sbf-cpp/TODO.md`: build the Mac app and the Doxygen docs. It asked for Bazel, which is gone.
+
+The old `Makefile` did both, but it no longer compiled and was removed. It is in the git history before https://github.com/headhunter45/sbf/pull/41. What it did:
+
+- App: put the `sbf` program in `SBF.app/Contents/MacOS/SBF`, `Resources` in `Contents/Resources`, and `sbf-cpp/Info.plist` in `Contents` with the executable and bundle name `SBF`, the identifier `com.majinnaibu.SBF` and the signature `SBF_`. It was built for both arm64 and x86_64.
+- Docs: `doxygen Doxyfile`, which writes to `build/docs`.
