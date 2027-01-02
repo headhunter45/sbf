@@ -45,7 +45,27 @@ Common runtime routines: `B$PSSD`, `B$PESD` and `B$PCSD` print a string followed
 
 The files use code page 437 and DOS line endings. To read one on another system: `iconv -f CP437 -t UTF-8 dos/recovered/sbf.bas`.
 
-What was checked: each of the 542 and 494 string constants in the originals is in the source. **Not checked yet:** compiling them with QuickBASIC 4.5, and comparing how they run with the originals.
+### How close it is
+
+Both files compile with QuickBASIC 4.5 without errors or warnings. Comparing the result with the originals:
+
+| | `cgfd10` | `sbf` |
+| --- | --- | --- |
+| Instructions in the original | 11,085 | 20,988 |
+| Differences | none | padding, and the end of procedures |
+| Strings, numbers and variables | all match | all match |
+| Jump targets | all match | all match |
+
+"Match" allows for variables and constants being at other addresses. In `sbf`, the compiler frees the strings and arrays of a procedure in another order, and two procedures reserve 4 bytes less stack. Neither changes what the program does. The programs were not played side by side.
+
+### Compile it
+
+With `BC.EXE`, `LINK.EXE` and `BCOM45.LIB` from QuickBASIC 4.5, in DOS or DOSBox-X:
+
+```
+BC SBF.BAS /O,SBF.OBJ;
+LINK /EX SBF.OBJ,SBF.EXE,,BCOM45.LIB;
+```
 
 ## How the menu of sbf.exe works
 
@@ -69,3 +89,4 @@ The rebuilt source keeps these on purpose.
 - Combat Computer: when the second character wins by more than 3, it says they cleaned the floor with themselves.
 - Random Character Generator: asks for a derangement instead of choosing one. `RandomDerangement` does that, but nothing calls it, and it can never choose Regression, the tenth.
 - Random Character Generator: picks one of the first 15 clans out of 18, and the first 23 disciplines out of 24.
+- Random Character Generator: when it saves a character, the end of the name line goes to the screen instead of the file, so the file has the clan on the same line as the name.
