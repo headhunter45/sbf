@@ -17,7 +17,7 @@ install(TARGETS sbf RUNTIME DESTINATION .)
 
 if(BUILD_TESTING)
   # The JTest commit the tests are built with.
-  set(SBF_JTEST_TAG ba4c12847c0101ac32eabe0aedd5093f1b443bc9)
+  set(SBF_JTEST_TAG 3bded43a71cd17ffaaf6e31b18062e64dbddfd5e)
   include(FetchContent)
   FetchContent_Declare(JTest
     GIT_REPOSITORY https://github.com/headhunter45/JTest.git
