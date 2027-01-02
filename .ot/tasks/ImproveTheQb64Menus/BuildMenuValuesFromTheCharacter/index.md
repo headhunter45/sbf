@@ -5,10 +5,13 @@ type: feature
 status: triage
 size: small
 created_at: 2027-01-01T23:10:19.356350+00:00
+updated_at: 2027-01-02T01:44:22.302996+00:00
 parent: 268aacf5-66ee-4ec3-a1c1-b5949f4731d7
 author:
   name: Tom Hicks
   email: headhunter3@gmail.com
+dependencies:
+  - db8948ec-4950-4a12-84a6-50d1f2385d6f
 tags:
   - feature
 ---
