@@ -2,9 +2,10 @@
 id: f3e279b0-4aa1-4381-8ca8-ebc3fb6cc375
 title: Rebuild the QuickBASIC source of sbf.exe
 type: feature
-status: planned
+status: in_progress
 size: large
 created_at: 2027-01-01T23:10:09.148389+00:00
+updated_at: 2027-01-02T00:25:12.866183+00:00
 parent: 6b33d226-9a05-408f-a7b7-c529f72631b1
 author:
   name: Tom Hicks
@@ -18,6 +19,13 @@ tags:
 Goes in `dos/recovered/sbf.bas`. Use the names from `dos/sbf/*.bas` where the code matches.
 
 - [ ] Compiles with QuickBASIC 4.5 (`BC` and `LINK`).
-- [ ] Every string in the original appears in the source.
+- [x] Every string in the original appears in the source.
 - [ ] Each menu item works, including those that `dos/sbf/sbf.bas` only has as stubs: Character Generator for Dummies, Combat Computer, Dice Roller, Random Character Generator and Vehicle Generator.
-- [ ] Menu item 6 is documented: its function was removed from the original, so see what is left.
+- [x] Menu item 6 is documented: its function was removed from the original, so see what is left.
+
+## Comments
+
+### Comment by Tom Hicks <headhunter3@gmail.com> on 2027-01-02T00:25:12.866032+00:00
+<!-- comment-id: b87caf3e-85c0-4a80-971d-dffd50dd5f68 -->
+
+The source is in dos/recovered, with every string of the original. Still to do: compile it with QuickBASIC 4.5 (BC and LINK) in DOSBox-X.

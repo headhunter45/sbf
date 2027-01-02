@@ -7,7 +7,8 @@
 - CMake build for the C++ port, with packages for Linux, macOS and Windows.
 - CI on all three systems, and a release workflow that publishes the packages CI tested.
 - Open Tasks for tracking work. `TODO.md` and the open GitHub issues are now tasks.
-- A tool that unpacks the original programs, and notes on what is inside them.
+- QuickBASIC source for the original `sbf.exe` and `cgfd10.exe`, rebuilt from the programs, in `dos/recovered`. It has not been compiled yet.
+- Tools that unpack the original programs and list their code, and notes on what is inside them.
 - A plan for a full-screen terminal interface.
 
 ### Changed
