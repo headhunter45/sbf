@@ -2,17 +2,23 @@
 
 #include <iostream>
 
-#include "test.h"
+#include "test_helpers.h"
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 
-int main(int argc, char* argv[]) {
-  TestResults results;
+TestBundle test_Character() {
+  return describe("SBF::Character::*", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
+}
 
-  results.skip("// TODO: SBF::Character::*");
-
-  PrintResults(cout, results);
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_Character(),
+  });
 }

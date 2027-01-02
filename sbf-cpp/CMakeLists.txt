@@ -16,12 +16,17 @@ target_link_libraries(sbf PRIVATE sbf_core)
 install(TARGETS sbf RUNTIME DESTINATION .)
 
 if(BUILD_TESTING)
-  # The test framework TinyTest grew out of.
-  add_library(sbf_test STATIC test.cpp)
-  target_link_libraries(sbf_test PUBLIC sbf_core)
+  # The JTest commit the tests are built with.
+  set(SBF_JTEST_TAG ba4c12847c0101ac32eabe0aedd5093f1b443bc9)
+  include(FetchContent)
+  FetchContent_Declare(JTest
+    GIT_REPOSITORY https://github.com/headhunter45/JTest.git
+    GIT_TAG ${SBF_JTEST_TAG})
+  FetchContent_MakeAvailable(JTest)
+
   foreach(module IN LISTS SBF_MODULES)
     add_executable(${module}_test ${module}_test.cpp)
-    target_link_libraries(${module}_test PRIVATE sbf_test)
+    target_link_libraries(${module}_test PRIVATE sbf_core JTest::JTest)
     add_test(NAME ${module}_test COMMAND ${module}_test)
   endforeach()
 endif()

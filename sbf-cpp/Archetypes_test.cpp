@@ -3,85 +3,80 @@
 #include <iostream>
 #include <sstream>
 
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 }  // End namespace
 
-TestResults test_GetArchetypeLabel() {
-  return execute_suite<string, int>(make_test_suite(
-      "SBF::GetArchetypeLabel",
-      GetArchetypeLabel,
-      vector<TestTuple<string, int>>({
-          make_test<string, int>("should return \"\" for id 0", "", make_tuple(0)),
-          make_test<string, int>("should return \"Architect\" for id 1", "Architect", make_tuple(1)),
-          make_test<string, int>("should return \"Autocrat\" for id 2", "Autocrat", make_tuple(2)),
-          make_test<string, int>("should return \"Barbarian\" for id 3", "Barbarian", make_tuple(3)),
-          make_test<string, int>("should return \"Bon Vivant\" for id 4", "Bon Vivant", make_tuple(4)),
-          make_test<string, int>("should return \"Bravo\" for id 5", "Bravo", make_tuple(5)),
-          make_test<string, int>("should return \"Caregiver\" for id 6", "Caregiver", make_tuple(6)),
-          make_test<string, int>("should return \"Caretaker\" for id 7", "Caretaker", make_tuple(7)),
-          make_test<string, int>("should return \"Celebrant\" for id 8", "Celebrant", make_tuple(8)),
-          make_test<string, int>("should return \"Child\" for id 9", "Child", make_tuple(9)),
-          make_test<string, int>("should return \"Conformist\" for id 10", "Conformist", make_tuple(10)),
-          make_test<string, int>("should return \"Conniver\" for id 11", "Conniver", make_tuple(11)),
-          make_test<string, int>("should return \"Curmudgeon\" for id 12", "Curmudgeon", make_tuple(12)),
-          make_test<string, int>("should return \"Defender\" for id 13", "Defender", make_tuple(13)),
-          make_test<string, int>("should return \"Deviant\" for id 14", "Deviant", make_tuple(14)),
-          make_test<string, int>("should return \"Director\" for id 15", "Director", make_tuple(15)),
-          make_test<string, int>("should return \"Fanatic\" for id 16", "Fanatic", make_tuple(16)),
-          make_test<string, int>("should return \"Gallant\" for id 17", "Gallant", make_tuple(17)),
-          make_test<string, int>("should return \"Innovator\" for id 18", "Innovator", make_tuple(18)),
-          make_test<string, int>("should return \"Jester\" for id 19", "Jester", make_tuple(19)),
-          make_test<string, int>("should return \"Judge\" for id 20", "Judge", make_tuple(20)),
-          make_test<string, int>("should return \"Loaner\" for id 21", "Loaner", make_tuple(21)),
-          make_test<string, int>("should return \"Martyr\" for id 22", "Martyr", make_tuple(22)),
-          make_test<string, int>("should return \"Monster\" for id 23", "Monster", make_tuple(23)),
-          make_test<string, int>("should return \"Penitent\" for id 24", "Penitent", make_tuple(24)),
-          make_test<string, int>("should return \"Rebel\" for id 25", "Rebel", make_tuple(25)),
-          make_test<string, int>("should return \"Rogue\" for id 26", "Rogue", make_tuple(26)),
-          make_test<string, int>("should return \"Survivor\" for id 27", "Survivor", make_tuple(27)),
-          make_test<string, int>("should return \"Traditionalist\" for id 28", "Traditionalist", make_tuple(28)),
-          make_test<string, int>("should return \"Tyrant\" for id 29", "Tyrant", make_tuple(29)),
-          make_test<string, int>("should return \"Visionary\" for id 30", "Visionary", make_tuple(30)),
-          make_test<string, int>("should return \"\" for an invalid id", "", make_tuple(31)),
-      })));
+TestBundle test_GetArchetypeLabel() {
+  return describe("SBF::GetArchetypeLabel", []() {
+    return TestBundle(
+        {
+            it("should return \"\" for id 0", []() { expect(GetArchetypeLabel(0)).toEqual(""); }),
+            it("should return \"Architect\" for id 1", []() { expect(GetArchetypeLabel(1)).toEqual("Architect"); }),
+            it("should return \"Autocrat\" for id 2", []() { expect(GetArchetypeLabel(2)).toEqual("Autocrat"); }),
+            it("should return \"Barbarian\" for id 3", []() { expect(GetArchetypeLabel(3)).toEqual("Barbarian"); }),
+            it("should return \"Bon Vivant\" for id 4", []() { expect(GetArchetypeLabel(4)).toEqual("Bon Vivant"); }),
+            it("should return \"Bravo\" for id 5", []() { expect(GetArchetypeLabel(5)).toEqual("Bravo"); }),
+            it("should return \"Caregiver\" for id 6", []() { expect(GetArchetypeLabel(6)).toEqual("Caregiver"); }),
+            it("should return \"Caretaker\" for id 7", []() { expect(GetArchetypeLabel(7)).toEqual("Caretaker"); }),
+            it("should return \"Celebrant\" for id 8", []() { expect(GetArchetypeLabel(8)).toEqual("Celebrant"); }),
+            it("should return \"Child\" for id 9", []() { expect(GetArchetypeLabel(9)).toEqual("Child"); }),
+            it("should return \"Conformist\" for id 10", []() { expect(GetArchetypeLabel(10)).toEqual("Conformist"); }),
+            it("should return \"Conniver\" for id 11", []() { expect(GetArchetypeLabel(11)).toEqual("Conniver"); }),
+            it("should return \"Curmudgeon\" for id 12", []() { expect(GetArchetypeLabel(12)).toEqual("Curmudgeon"); }),
+            it("should return \"Defender\" for id 13", []() { expect(GetArchetypeLabel(13)).toEqual("Defender"); }),
+            it("should return \"Deviant\" for id 14", []() { expect(GetArchetypeLabel(14)).toEqual("Deviant"); }),
+            it("should return \"Director\" for id 15", []() { expect(GetArchetypeLabel(15)).toEqual("Director"); }),
+            it("should return \"Fanatic\" for id 16", []() { expect(GetArchetypeLabel(16)).toEqual("Fanatic"); }),
+            it("should return \"Gallant\" for id 17", []() { expect(GetArchetypeLabel(17)).toEqual("Gallant"); }),
+            it("should return \"Innovator\" for id 18", []() { expect(GetArchetypeLabel(18)).toEqual("Innovator"); }),
+            it("should return \"Jester\" for id 19", []() { expect(GetArchetypeLabel(19)).toEqual("Jester"); }),
+            it("should return \"Judge\" for id 20", []() { expect(GetArchetypeLabel(20)).toEqual("Judge"); }),
+            it("should return \"Loaner\" for id 21", []() { expect(GetArchetypeLabel(21)).toEqual("Loaner"); }),
+            it("should return \"Martyr\" for id 22", []() { expect(GetArchetypeLabel(22)).toEqual("Martyr"); }),
+            it("should return \"Monster\" for id 23", []() { expect(GetArchetypeLabel(23)).toEqual("Monster"); }),
+            it("should return \"Penitent\" for id 24", []() { expect(GetArchetypeLabel(24)).toEqual("Penitent"); }),
+            it("should return \"Rebel\" for id 25", []() { expect(GetArchetypeLabel(25)).toEqual("Rebel"); }),
+            it("should return \"Rogue\" for id 26", []() { expect(GetArchetypeLabel(26)).toEqual("Rogue"); }),
+            it("should return \"Survivor\" for id 27", []() { expect(GetArchetypeLabel(27)).toEqual("Survivor"); }),
+            it("should return \"Traditionalist\" for id 28",
+               []() { expect(GetArchetypeLabel(28)).toEqual("Traditionalist"); }),
+            it("should return \"Tyrant\" for id 29", []() { expect(GetArchetypeLabel(29)).toEqual("Tyrant"); }),
+            it("should return \"Visionary\" for id 30", []() { expect(GetArchetypeLabel(30)).toEqual("Visionary"); }),
+            it("should return \"\" for an invalid id", []() { expect(GetArchetypeLabel(31)).toEqual(""); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_FillArchetypeLabels() {
-  return execute_suite<string>(make_test_suite(
-      "SBF::FillArchetypeLabels",
-      []() -> string {
-        ostringstream error_message;
-        vector<string> expected = {"Architect", "Autocrat",  "Barbarian", "Bon Vivant",     "Bravo",    "Caregiver",
-                                   "Caretaker", "Celebrant", "Child",     "Conformist",     "Conniver", "Curmudgeon",
-                                   "Defender",  "Deviant",   "Director",  "Fanatic",        "Gallant",  "Innovator",
-                                   "Jester",    "Judge",     "Loaner",    "Martyr",         "Monster",  "Penitent",
-                                   "Rebel",     "Rogue",     "Survivor",  "Traditionalist", "Tyrant",   "Visionary"};
-        vector<string> actual = {"This should be removed."};
-        FillArchetypeLabels(actual);
-        compare(error_message, expected, actual);
-        string error = error_message.str();
-        if (error.size() > 0) {
-          return error;
-        }
-        return "no errors";
-      },
-      vector<TestTuple<string>>({
-          make_test<string>("should fill archetype labels", "no errors", make_tuple()),
-      })));
+TestBundle test_FillArchetypeLabels() {
+  return describe("SBF::FillArchetypeLabels", []() {
+    return TestBundle(
+        {
+            it("should fill archetype labels",
+               []() {
+                 vector<string> expected = {"Architect", "Autocrat",   "Barbarian",      "Bon Vivant", "Bravo",
+                                            "Caregiver", "Caretaker",  "Celebrant",      "Child",      "Conformist",
+                                            "Conniver",  "Curmudgeon", "Defender",       "Deviant",    "Director",
+                                            "Fanatic",   "Gallant",    "Innovator",      "Jester",     "Judge",
+                                            "Loaner",    "Martyr",     "Monster",        "Penitent",   "Rebel",
+                                            "Rogue",     "Survivor",   "Traditionalist", "Tyrant",     "Visionary"};
+                 vector<string> actual = {"This should be removed."};
+                 FillArchetypeLabels(actual);
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-int main(int argc, char* argv[]) {
-  TestResults results;
-
-  results += test_GetArchetypeLabel();
-  results += test_FillArchetypeLabels();
-
-  PrintResults(cout, results);
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_GetArchetypeLabel(),
+      test_FillArchetypeLabels(),
+  });
 }

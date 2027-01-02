@@ -3,27 +3,28 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <tuple>
 #include <vector>
 
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 }  // End namespace
 
-TestResults test_something() {
-  return TestResults().skip("SBF::Random::*");
+TestBundle test_something() {
+  return describe("SBF::Random::*", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-int main(int argc, char* argv[]) {
-  TestResults results;
-
-  results += test_something();
-
-  PrintResults(cout, results);
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_something(),
+  });
 }

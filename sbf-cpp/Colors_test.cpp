@@ -5,14 +5,13 @@
 #include <regex>
 #include <sstream>
 #include <string>
-#include <tuple>
 #include <vector>
 
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 }  // End namespace
 
@@ -25,394 +24,380 @@ string escape_string(const string& text, const string& pattern = "\033", const s
   return regex_replace(text, regex(pattern), replace);
 }
 
-TestResults test_FillColors() {
-  return execute_suite<string>(make_test_suite(
-      "SBF::FillColors",
-      []() -> string {
-        ostringstream error_message;
-        vector<uint8_t> expected = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
-        vector<uint8_t> actual = {255};
-        FillColors(actual);
-        compare(error_message, expected, actual);
-        string error = error_message.str();
-        if (error.size() > 0) {
-          return error;
-        }
-        return "no errors";
-      },
-      vector<TestTuple<string>>({
-          make_test<string>("should fill colors", "no errors", make_tuple()),
-      })));
+TestBundle test_FillColors() {
+  return describe("SBF::FillColors", []() {
+    return TestBundle(
+        {
+            it("should fill colors",
+               []() {
+                 vector<uint8_t> expected = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+                 vector<uint8_t> actual = {255};
+                 FillColors(actual);
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_GetBackgroundColor() {
-  auto fnToTest = [](uint8_t background_color) -> uint8_t {
-    SBF::g_background_color = background_color;
-    return GetBackgroundColor();
-  };
-  return execute_suite<uint32_t, uint32_t>(make_test_suite(
-      "SBF::GetBackgroundColor",
-      fnToTest,
-      vector<TestTuple<uint32_t, uint32_t>>({
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkBlack when background color is 0", kColorDarkBlack, make_tuple(0U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkBlue when background color is 1", kColorDarkRed, make_tuple(1U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkGreen when background color is 2", kColorDarkGreen, make_tuple(2U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkCyan when background color is 3", kColorDarkYellow, make_tuple(3U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkRed when background color is 4", kColorDarkBlue, make_tuple(4U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkMagenta when background color is 5", kColorDarkMagenta, make_tuple(5U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkYellow when background color is 6", kColorDarkCyan, make_tuple(6U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkWhite when background color is 7", kColorDarkWhite, make_tuple(7U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightBlack when background color is 8", kColorBrightBlack, make_tuple(8U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightBlue when background color is 9", kColorBrightRed, make_tuple(9U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightGreen when background color is 10", kColorBrightGreen, make_tuple(10U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightCyan when background color is 11", kColorBrightYellow, make_tuple(11U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightRed when background color is 12", kColorBrightBlue, make_tuple(12U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightMagenta when background color is 13", kColorBrightMagenta, make_tuple(13U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightYellow when background color is 14", kColorBrightCyan, make_tuple(14U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightWhite when background color is 15", kColorBrightWhite, make_tuple(15U)),
-      })));
+TestBundle test_GetBackgroundColor() {
+  return describe("SBF::GetBackgroundColor", []() {
+    auto fnToTest = [](uint8_t background_color) -> int {
+      SBF::g_background_color = background_color;
+      return GetBackgroundColor();
+    };
+    return TestBundle(
+        {
+            it("should get kColorDarkBlack when background color is 0",
+               [=]() { expect(fnToTest(0U)).toEqual(kColorDarkBlack); }),
+            it("should get kColorDarkBlue when background color is 1",
+               [=]() { expect(fnToTest(1U)).toEqual(kColorDarkRed); }),
+            it("should get kColorDarkGreen when background color is 2",
+               [=]() { expect(fnToTest(2U)).toEqual(kColorDarkGreen); }),
+            it("should get kColorDarkCyan when background color is 3",
+               [=]() { expect(fnToTest(3U)).toEqual(kColorDarkYellow); }),
+            it("should get kColorDarkRed when background color is 4",
+               [=]() { expect(fnToTest(4U)).toEqual(kColorDarkBlue); }),
+            it("should get kColorDarkMagenta when background color is 5",
+               [=]() { expect(fnToTest(5U)).toEqual(kColorDarkMagenta); }),
+            it("should get kColorDarkYellow when background color is 6",
+               [=]() { expect(fnToTest(6U)).toEqual(kColorDarkCyan); }),
+            it("should get kColorDarkWhite when background color is 7",
+               [=]() { expect(fnToTest(7U)).toEqual(kColorDarkWhite); }),
+            it("should get kColorBrightBlack when background color is 8",
+               [=]() { expect(fnToTest(8U)).toEqual(kColorBrightBlack); }),
+            it("should get kColorBrightBlue when background color is 9",
+               [=]() { expect(fnToTest(9U)).toEqual(kColorBrightRed); }),
+            it("should get kColorBrightGreen when background color is 10",
+               [=]() { expect(fnToTest(10U)).toEqual(kColorBrightGreen); }),
+            it("should get kColorBrightCyan when background color is 11",
+               [=]() { expect(fnToTest(11U)).toEqual(kColorBrightYellow); }),
+            it("should get kColorBrightRed when background color is 12",
+               [=]() { expect(fnToTest(12U)).toEqual(kColorBrightBlue); }),
+            it("should get kColorBrightMagenta when background color is 13",
+               [=]() { expect(fnToTest(13U)).toEqual(kColorBrightMagenta); }),
+            it("should get kColorBrightYellow when background color is 14",
+               [=]() { expect(fnToTest(14U)).toEqual(kColorBrightCyan); }),
+            it("should get kColorBrightWhite when background color is 15",
+               [=]() { expect(fnToTest(15U)).toEqual(kColorBrightWhite); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_GetForegroundColor() {
-  auto fnToTest = [](uint8_t foreground_color) -> uint8_t {
-    SBF::g_foreground_color = foreground_color;
-    return GetForegroundColor();
-  };
-  return execute_suite<uint32_t, uint32_t>(make_test_suite(
-      "SBF::GetForegroundColor",
-      fnToTest,
-      vector<TestTuple<uint32_t, uint32_t>>({
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkBlack when foreground color is 0", kColorDarkBlack, make_tuple(0U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkBlue when foreground color is 1", kColorDarkRed, make_tuple(1U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkGreen when foreground color is 2", kColorDarkGreen, make_tuple(2U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkCyan when foreground color is 3", kColorDarkYellow, make_tuple(3U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkRed when foreground color is 4", kColorDarkBlue, make_tuple(4U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkMagenta when foreground color is 5", kColorDarkMagenta, make_tuple(5U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkYellow when foreground color is 6", kColorDarkCyan, make_tuple(6U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorDarkWhite when foreground color is 7", kColorDarkWhite, make_tuple(7U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightBlack when foreground color is 8", kColorBrightBlack, make_tuple(8U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightBlue when foreground color is 9", kColorBrightRed, make_tuple(9U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightGreen when foreground color is 10", kColorBrightGreen, make_tuple(10U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightCyan when foreground color is 11", kColorBrightYellow, make_tuple(11U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightRed when foreground color is 12", kColorBrightBlue, make_tuple(12U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightMagenta when foreground color is 13", kColorBrightMagenta, make_tuple(13U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightYellow when foreground color is 14", kColorBrightCyan, make_tuple(14U)),
-          make_test<uint32_t, uint32_t>(
-              "should get kColorBrightWhite when foreground color is 15", kColorBrightWhite, make_tuple(15U)),
-      })));
+TestBundle test_GetForegroundColor() {
+  return describe("SBF::GetForegroundColor", []() {
+    auto fnToTest = [](uint8_t foreground_color) -> int {
+      SBF::g_foreground_color = foreground_color;
+      return GetForegroundColor();
+    };
+    return TestBundle(
+        {
+            it("should get kColorDarkBlack when foreground color is 0",
+               [=]() { expect(fnToTest(0U)).toEqual(kColorDarkBlack); }),
+            it("should get kColorDarkBlue when foreground color is 1",
+               [=]() { expect(fnToTest(1U)).toEqual(kColorDarkRed); }),
+            it("should get kColorDarkGreen when foreground color is 2",
+               [=]() { expect(fnToTest(2U)).toEqual(kColorDarkGreen); }),
+            it("should get kColorDarkCyan when foreground color is 3",
+               [=]() { expect(fnToTest(3U)).toEqual(kColorDarkYellow); }),
+            it("should get kColorDarkRed when foreground color is 4",
+               [=]() { expect(fnToTest(4U)).toEqual(kColorDarkBlue); }),
+            it("should get kColorDarkMagenta when foreground color is 5",
+               [=]() { expect(fnToTest(5U)).toEqual(kColorDarkMagenta); }),
+            it("should get kColorDarkYellow when foreground color is 6",
+               [=]() { expect(fnToTest(6U)).toEqual(kColorDarkCyan); }),
+            it("should get kColorDarkWhite when foreground color is 7",
+               [=]() { expect(fnToTest(7U)).toEqual(kColorDarkWhite); }),
+            it("should get kColorBrightBlack when foreground color is 8",
+               [=]() { expect(fnToTest(8U)).toEqual(kColorBrightBlack); }),
+            it("should get kColorBrightBlue when foreground color is 9",
+               [=]() { expect(fnToTest(9U)).toEqual(kColorBrightRed); }),
+            it("should get kColorBrightGreen when foreground color is 10",
+               [=]() { expect(fnToTest(10U)).toEqual(kColorBrightGreen); }),
+            it("should get kColorBrightCyan when foreground color is 11",
+               [=]() { expect(fnToTest(11U)).toEqual(kColorBrightYellow); }),
+            it("should get kColorBrightRed when foreground color is 12",
+               [=]() { expect(fnToTest(12U)).toEqual(kColorBrightBlue); }),
+            it("should get kColorBrightMagenta when foreground color is 13",
+               [=]() { expect(fnToTest(13U)).toEqual(kColorBrightMagenta); }),
+            it("should get kColorBrightYellow when foreground color is 14",
+               [=]() { expect(fnToTest(14U)).toEqual(kColorBrightCyan); }),
+            it("should get kColorBrightWhite when foreground color is 15",
+               [=]() { expect(fnToTest(15U)).toEqual(kColorBrightWhite); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_SetBackgroundColor() {
-  TestResults results;
-  auto set_background_color_get_background_color = [](uint8_t color) -> uint8_t {
-    SBF::g_background_color = 255;
-    SetBackgroundColor(color);
-    return SBF::g_background_color;
-  };
-  results += execute_suite<uint32_t, uint32_t>(make_test_suite(
-      "SBF::SetBackgroundColor",
-      set_background_color_get_background_color,
-      vector<TestTuple<uint32_t, uint32_t>>({
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorDarkBlack when color is 0", kColorDarkBlack, make_tuple(0U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorDarkBlue when color is 4", kColorDarkBlue, make_tuple(4U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorDarkGreen when color is 2", kColorDarkGreen, make_tuple(2U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorDarkCyan when color is 6", kColorDarkCyan, make_tuple(6U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorDarkRed when color is 1", kColorDarkRed, make_tuple(1U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorDarkMagenta when color is 5", kColorDarkMagenta, make_tuple(5U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorDarkYellow when color is 3", kColorDarkYellow, make_tuple(3U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorDarkWhite when color is 7", kColorDarkWhite, make_tuple(7U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorBrightBlack when color is 8", kColorBrightBlack, make_tuple(8U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorBrightBlue when color is 12", kColorBrightBlue, make_tuple(12U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorBrightGreen when color is 10", kColorBrightGreen, make_tuple(10U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorBrightCyan when color is 14", kColorBrightCyan, make_tuple(14U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorBrightRed when color is 9", kColorBrightRed, make_tuple(9U)),
-          make_test<uint32_t, uint32_t>("should set background color to kColorBrightMagenta when color is 13",
-                                        kColorBrightMagenta,
-                                        make_tuple(13U)),
-          make_test<uint32_t, uint32_t>("should set background color to kColorBrightYellow when color is 11",
-                                        kColorBrightYellow,
-                                        make_tuple(11U)),
-          make_test<uint32_t, uint32_t>(
-              "should set background color to kColorBrightWhite when color is 15", kColorBrightWhite, make_tuple(15U)),
-      })));
+TestBundle test_SetBackgroundColor() {
+  return describe("SBF::SetBackgroundColor", []() {
+    auto set_background_color_get_background_color = [](uint8_t color) -> int {
+      SBF::g_background_color = 255;
+      SetBackgroundColor(color);
+      return SBF::g_background_color;
+    };
 
-  auto set_background_color_returns = [](uint8_t color, uint8_t previous_color) -> uint32_t {
-    SBF::g_background_color = previous_color;
-    return SetBackgroundColor(color);
-  };
-  results += execute_suite<uint32_t, uint8_t, uint8_t>(make_test_suite(
-      "SBF::SetBackgroundColor",
-      set_background_color_returns,
-      vector<TestTuple<uint32_t, uint8_t, uint8_t>>({
-          make_test<uint32_t, uint8_t, uint8_t>(
-              "should set return the previous color when changing from kColorBrightYellow to kColorDarkGreen",
-              uint32_t(kColorBrightYellow),
-              make_tuple(kColorDarkGreen, kColorBrightYellow)),
-          make_test<uint32_t, uint8_t, uint8_t>(
-              "should set return the previous color when changing from kColorBrightMagenta to kColorDarkMagenta",
-              uint32_t(kColorBrightMagenta),
-              make_tuple(kColorDarkMagenta, kColorBrightMagenta)),
-          make_test<uint32_t, uint8_t, uint8_t>(
-              "should set return the previous color when changing from kColorBrightCyan to kColorBrightCyan",
-              uint32_t(kColorBrightCyan),
-              make_tuple(kColorBrightCyan, kColorBrightCyan)),
-      })));
-
-  return results;
+    auto set_background_color_returns = [](uint8_t color, uint8_t previous_color) -> int {
+      SBF::g_background_color = previous_color;
+      return SetBackgroundColor(color);
+    };
+    return TestBundle(
+        {
+            it("should set background color to kColorDarkBlack when color is 0",
+               [=]() { expect(set_background_color_get_background_color(0U)).toEqual(kColorDarkBlack); }),
+            it("should set background color to kColorDarkBlue when color is 4",
+               [=]() { expect(set_background_color_get_background_color(4U)).toEqual(kColorDarkBlue); }),
+            it("should set background color to kColorDarkGreen when color is 2",
+               [=]() { expect(set_background_color_get_background_color(2U)).toEqual(kColorDarkGreen); }),
+            it("should set background color to kColorDarkCyan when color is 6",
+               [=]() { expect(set_background_color_get_background_color(6U)).toEqual(kColorDarkCyan); }),
+            it("should set background color to kColorDarkRed when color is 1",
+               [=]() { expect(set_background_color_get_background_color(1U)).toEqual(kColorDarkRed); }),
+            it("should set background color to kColorDarkMagenta when color is 5",
+               [=]() { expect(set_background_color_get_background_color(5U)).toEqual(kColorDarkMagenta); }),
+            it("should set background color to kColorDarkYellow when color is 3",
+               [=]() { expect(set_background_color_get_background_color(3U)).toEqual(kColorDarkYellow); }),
+            it("should set background color to kColorDarkWhite when color is 7",
+               [=]() { expect(set_background_color_get_background_color(7U)).toEqual(kColorDarkWhite); }),
+            it("should set background color to kColorBrightBlack when color is 8",
+               [=]() { expect(set_background_color_get_background_color(8U)).toEqual(kColorBrightBlack); }),
+            it("should set background color to kColorBrightBlue when color is 12",
+               [=]() { expect(set_background_color_get_background_color(12U)).toEqual(kColorBrightBlue); }),
+            it("should set background color to kColorBrightGreen when color is 10",
+               [=]() { expect(set_background_color_get_background_color(10U)).toEqual(kColorBrightGreen); }),
+            it("should set background color to kColorBrightCyan when color is 14",
+               [=]() { expect(set_background_color_get_background_color(14U)).toEqual(kColorBrightCyan); }),
+            it("should set background color to kColorBrightRed when color is 9",
+               [=]() { expect(set_background_color_get_background_color(9U)).toEqual(kColorBrightRed); }),
+            it("should set background color to kColorBrightMagenta when color is 13",
+               [=]() { expect(set_background_color_get_background_color(13U)).toEqual(kColorBrightMagenta); }),
+            it("should set background color to kColorBrightYellow when color is 11",
+               [=]() { expect(set_background_color_get_background_color(11U)).toEqual(kColorBrightYellow); }),
+            it("should set background color to kColorBrightWhite when color is 15",
+               [=]() { expect(set_background_color_get_background_color(15U)).toEqual(kColorBrightWhite); }),
+            it("should set return the previous color when changing from kColorBrightYellow to kColorDarkGreen",
+               [=]() {
+                 expect(set_background_color_returns(kColorDarkGreen, kColorBrightYellow))
+                     .toEqual(uint32_t(kColorBrightYellow));
+               }),
+            it("should set return the previous color when changing from kColorBrightMagenta to kColorDarkMagenta",
+               [=]() {
+                 expect(set_background_color_returns(kColorDarkMagenta, kColorBrightMagenta))
+                     .toEqual(uint32_t(kColorBrightMagenta));
+               }),
+            it("should set return the previous color when changing from kColorBrightCyan to kColorBrightCyan",
+               [=]() {
+                 expect(set_background_color_returns(kColorBrightCyan, kColorBrightCyan))
+                     .toEqual(uint32_t(kColorBrightCyan));
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_SetForegroundColor() {
-  TestResults results;
-  auto set_foreground_color_get_foreground_color = [](uint8_t color) -> uint8_t {
-    SBF::g_foreground_color = 255;
-    SetForegroundColor(color);
-    return SBF::g_foreground_color;
-  };
-  results += execute_suite<uint32_t, uint32_t>(make_test_suite(
-      "SBF::SetForegroundColor",
-      set_foreground_color_get_foreground_color,
-      vector<TestTuple<uint32_t, uint32_t>>({
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorDarkBlack when color is 0", kColorDarkBlack, make_tuple(0U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorDarkBlue when color is 4", kColorDarkBlue, make_tuple(4U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorDarkGreen when color is 2", kColorDarkGreen, make_tuple(2U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorDarkCyan when color is 6", kColorDarkCyan, make_tuple(6U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorDarkRed when color is 1", kColorDarkRed, make_tuple(1U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorDarkMagenta when color is 5", kColorDarkMagenta, make_tuple(5U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorDarkYellow when color is 3", kColorDarkYellow, make_tuple(3U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorDarkWhite when color is 7", kColorDarkWhite, make_tuple(7U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorBrightBlack when color is 8", kColorBrightBlack, make_tuple(8U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorBrightBlue when color is 12", kColorBrightBlue, make_tuple(12U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorBrightGreen when color is 10", kColorBrightGreen, make_tuple(10U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorBrightCyan when color is 14", kColorBrightCyan, make_tuple(14U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorBrightRed when color is 9", kColorBrightRed, make_tuple(9U)),
-          make_test<uint32_t, uint32_t>("should set foreground color to kColorBrightMagenta when color is 13",
-                                        kColorBrightMagenta,
-                                        make_tuple(13U)),
-          make_test<uint32_t, uint32_t>("should set foreground color to kColorBrightYellow when color is 11",
-                                        kColorBrightYellow,
-                                        make_tuple(11U)),
-          make_test<uint32_t, uint32_t>(
-              "should set foreground color to kColorBrightWhite when color is 15", kColorBrightWhite, make_tuple(15U)),
-      })));
+TestBundle test_SetForegroundColor() {
+  return describe("SBF::SetForegroundColor", []() {
+    auto set_foreground_color_get_foreground_color = [](uint8_t color) -> int {
+      SBF::g_foreground_color = 255;
+      SetForegroundColor(color);
+      return SBF::g_foreground_color;
+    };
 
-  auto set_foreground_color_returns = [](uint8_t color, uint8_t previous_color) -> uint32_t {
-    SBF::g_foreground_color = previous_color;
-    return SetForegroundColor(color);
-  };
-  results += execute_suite<uint32_t, uint8_t, uint8_t>(make_test_suite(
-      "SBF::SetForegroundColor",
-      set_foreground_color_returns,
-      vector<TestTuple<uint32_t, uint8_t, uint8_t>>({
-          make_test<uint32_t, uint8_t, uint8_t>(
-              "should set return the previous color when changing from kColorBrightYellow to kColorDarkGreen",
-              uint32_t(kColorBrightYellow),
-              make_tuple(kColorDarkGreen, kColorBrightYellow)),
-          make_test<uint32_t, uint8_t, uint8_t>(
-              "should set return the previous color when changing from kColorBrightMagenta to kColorDarkMagenta",
-              uint32_t(kColorBrightMagenta),
-              make_tuple(kColorDarkMagenta, kColorBrightMagenta)),
-          make_test<uint32_t, uint8_t, uint8_t>(
-              "should set return the previous color when changing from kColorBrightCyan to kColorBrightCyan",
-              uint32_t(kColorBrightCyan),
-              make_tuple(kColorBrightCyan, kColorBrightCyan)),
-      })));
-
-  return results;
+    auto set_foreground_color_returns = [](uint8_t color, uint8_t previous_color) -> int {
+      SBF::g_foreground_color = previous_color;
+      return SetForegroundColor(color);
+    };
+    return TestBundle(
+        {
+            it("should set foreground color to kColorDarkBlack when color is 0",
+               [=]() { expect(set_foreground_color_get_foreground_color(0U)).toEqual(kColorDarkBlack); }),
+            it("should set foreground color to kColorDarkBlue when color is 4",
+               [=]() { expect(set_foreground_color_get_foreground_color(4U)).toEqual(kColorDarkBlue); }),
+            it("should set foreground color to kColorDarkGreen when color is 2",
+               [=]() { expect(set_foreground_color_get_foreground_color(2U)).toEqual(kColorDarkGreen); }),
+            it("should set foreground color to kColorDarkCyan when color is 6",
+               [=]() { expect(set_foreground_color_get_foreground_color(6U)).toEqual(kColorDarkCyan); }),
+            it("should set foreground color to kColorDarkRed when color is 1",
+               [=]() { expect(set_foreground_color_get_foreground_color(1U)).toEqual(kColorDarkRed); }),
+            it("should set foreground color to kColorDarkMagenta when color is 5",
+               [=]() { expect(set_foreground_color_get_foreground_color(5U)).toEqual(kColorDarkMagenta); }),
+            it("should set foreground color to kColorDarkYellow when color is 3",
+               [=]() { expect(set_foreground_color_get_foreground_color(3U)).toEqual(kColorDarkYellow); }),
+            it("should set foreground color to kColorDarkWhite when color is 7",
+               [=]() { expect(set_foreground_color_get_foreground_color(7U)).toEqual(kColorDarkWhite); }),
+            it("should set foreground color to kColorBrightBlack when color is 8",
+               [=]() { expect(set_foreground_color_get_foreground_color(8U)).toEqual(kColorBrightBlack); }),
+            it("should set foreground color to kColorBrightBlue when color is 12",
+               [=]() { expect(set_foreground_color_get_foreground_color(12U)).toEqual(kColorBrightBlue); }),
+            it("should set foreground color to kColorBrightGreen when color is 10",
+               [=]() { expect(set_foreground_color_get_foreground_color(10U)).toEqual(kColorBrightGreen); }),
+            it("should set foreground color to kColorBrightCyan when color is 14",
+               [=]() { expect(set_foreground_color_get_foreground_color(14U)).toEqual(kColorBrightCyan); }),
+            it("should set foreground color to kColorBrightRed when color is 9",
+               [=]() { expect(set_foreground_color_get_foreground_color(9U)).toEqual(kColorBrightRed); }),
+            it("should set foreground color to kColorBrightMagenta when color is 13",
+               [=]() { expect(set_foreground_color_get_foreground_color(13U)).toEqual(kColorBrightMagenta); }),
+            it("should set foreground color to kColorBrightYellow when color is 11",
+               [=]() { expect(set_foreground_color_get_foreground_color(11U)).toEqual(kColorBrightYellow); }),
+            it("should set foreground color to kColorBrightWhite when color is 15",
+               [=]() { expect(set_foreground_color_get_foreground_color(15U)).toEqual(kColorBrightWhite); }),
+            it("should set return the previous color when changing from kColorBrightYellow to kColorDarkGreen",
+               [=]() {
+                 expect(set_foreground_color_returns(kColorDarkGreen, kColorBrightYellow))
+                     .toEqual(uint32_t(kColorBrightYellow));
+               }),
+            it("should set return the previous color when changing from kColorBrightMagenta to kColorDarkMagenta",
+               [=]() {
+                 expect(set_foreground_color_returns(kColorDarkMagenta, kColorBrightMagenta))
+                     .toEqual(uint32_t(kColorBrightMagenta));
+               }),
+            it("should set return the previous color when changing from kColorBrightCyan to kColorBrightCyan",
+               [=]() {
+                 expect(set_foreground_color_returns(kColorBrightCyan, kColorBrightCyan))
+                     .toEqual(uint32_t(kColorBrightCyan));
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Reset() {
-  string suite_name = "SBF::Reset";
-  string test_name = "should write the reset code to the stream";
-  string expected = "\\033[m";
-  auto fnToTest = []() -> string {
-    ostringstream os;
-    os << Reset;
-    return escape_string(os.str());
-  };
-  return execute_suite(make_test_suite(
-      suite_name, fnToTest, vector<TestTuple<string>>({make_test<string>(test_name, expected, make_tuple())})));
+TestBundle test_Reset() {
+  return describe("SBF::Reset", []() {
+    return TestBundle(
+        {
+            it("should write the reset code to the stream",
+               []() {
+                 ostringstream os;
+                 os << Reset;
+                 expect(escape_string(os.str())).toEqual("\\033[m");
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_ForegroundColor() {
-  auto fnToTest = [](uint8_t color) -> string {
-    SetForegroundColor(color);
-    ostringstream os;
-    os << ForegroundColor;
-    return escape_string(os.str());
-  };
-  return execute_suite(
-      make_test_suite("SBF::ForegroundColor",
-                      fnToTest,
-                      vector<TestTuple<string, uint8_t>>({
-                          make_test<string, uint8_t>("should write \"\\033[38;5;15m\" kColorBrightWhite to the stream",
-                                                     "\\033[38;5;15m",
-                                                     make_tuple(kColorBrightWhite)),
-                          make_test<string, uint8_t>("should write \"\\033[38;5;11m\" kColorBrightYellow to the stream",
-                                                     "\\033[38;5;11m",
-                                                     make_tuple(kColorBrightYellow)),
-                          make_test<string, uint8_t>("should write \"\\033[38;5;2m\" kColorDarkGreen to the stream",
-                                                     "\\033[38;5;2m",
-                                                     make_tuple(kColorDarkGreen)),
-                          make_test<string, uint8_t>("should write \"\\033[38;5;4m\" kColorDarkBlue to the stream",
-                                                     "\\033[38;5;4m",
-                                                     make_tuple(kColorDarkBlue)),
-                      })));
+TestBundle test_ForegroundColor() {
+  return describe("SBF::ForegroundColor", []() {
+    auto fnToTest = [](uint8_t color) -> string {
+      SetForegroundColor(color);
+      ostringstream os;
+      os << ForegroundColor;
+      return escape_string(os.str());
+    };
+    return TestBundle(
+        {
+            it("should write \"\\033[38;5;15m\" kColorBrightWhite to the stream",
+               [=]() { expect(fnToTest(kColorBrightWhite)).toEqual("\\033[38;5;15m"); }),
+            it("should write \"\\033[38;5;11m\" kColorBrightYellow to the stream",
+               [=]() { expect(fnToTest(kColorBrightYellow)).toEqual("\\033[38;5;11m"); }),
+            it("should write \"\\033[38;5;2m\" kColorDarkGreen to the stream",
+               [=]() { expect(fnToTest(kColorDarkGreen)).toEqual("\\033[38;5;2m"); }),
+            it("should write \"\\033[38;5;4m\" kColorDarkBlue to the stream",
+               [=]() { expect(fnToTest(kColorDarkBlue)).toEqual("\\033[38;5;4m"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_BackgroundColor() {
-  auto fnToTest = [](uint8_t color) -> string {
-    SetBackgroundColor(color);
-    ostringstream os;
-    os << BackgroundColor;
-    return escape_string(os.str());
-  };
-  return execute_suite(
-      make_test_suite("SBF::BackgroundColor",
-                      fnToTest,
-                      vector<TestTuple<string, uint8_t>>({
-                          make_test<string, uint8_t>("should write \"\\033[48;5;15m\" kColorBrightWhite to the stream",
-                                                     "\\033[48;5;15m",
-                                                     make_tuple(kColorBrightWhite)),
-                          make_test<string, uint8_t>("should write \"\\033[48;5;11m\" kColorBrightYellow to the stream",
-                                                     "\\033[48;5;11m",
-                                                     make_tuple(kColorBrightYellow)),
-                          make_test<string, uint8_t>("should write \"\\033[48;5;2m\" kColorDarkGreen to the stream",
-                                                     "\\033[48;5;2m",
-                                                     make_tuple(kColorDarkGreen)),
-                          make_test<string, uint8_t>("should write \"\\033[48;5;4m\" kColorDarkBlue to the stream",
-                                                     "\\033[48;5;4m",
-                                                     make_tuple(kColorDarkBlue)),
-                      })));
+TestBundle test_BackgroundColor() {
+  return describe("SBF::BackgroundColor", []() {
+    auto fnToTest = [](uint8_t color) -> string {
+      SetBackgroundColor(color);
+      ostringstream os;
+      os << BackgroundColor;
+      return escape_string(os.str());
+    };
+    return TestBundle(
+        {
+            it("should write \"\\033[48;5;15m\" kColorBrightWhite to the stream",
+               [=]() { expect(fnToTest(kColorBrightWhite)).toEqual("\\033[48;5;15m"); }),
+            it("should write \"\\033[48;5;11m\" kColorBrightYellow to the stream",
+               [=]() { expect(fnToTest(kColorBrightYellow)).toEqual("\\033[48;5;11m"); }),
+            it("should write \"\\033[48;5;2m\" kColorDarkGreen to the stream",
+               [=]() { expect(fnToTest(kColorDarkGreen)).toEqual("\\033[48;5;2m"); }),
+            it("should write \"\\033[48;5;4m\" kColorDarkBlue to the stream",
+               [=]() { expect(fnToTest(kColorDarkBlue)).toEqual("\\033[48;5;4m"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Colors() {
-  // TODO: Find a way to check for the presence of both colors and no extra characters without regard to their order.
-  auto fnToTest = [](uint8_t foreground_color, uint8_t background_color) -> string {
-    ostringstream error_message;
-    SetForegroundColor(foreground_color);
-    SetBackgroundColor(background_color);
-    regex foreground_color_regex("\033\\[38;5;" + to_string(foreground_color) + "m");
-    regex background_color_regex("\033\\[48;5;" + to_string(background_color) + "m");
-    ostringstream os;
-    os << SBF::Colors;
-    string colors_string = os.str();
-    if (!regex_search(colors_string, foreground_color_regex)) {
-      error_message << "missing foreground color ";
-    }
-    if (!regex_search(colors_string, background_color_regex)) {
-      error_message << "missing background color ";
-    }
-    if (!regex_replace(regex_replace(colors_string, foreground_color_regex, ""), background_color_regex, "").empty()) {
-      error_message << "extra characters in stream ";
-    }
-    if (!error_message.str().empty()) {
-      error_message << " actual: " << escape_string(os.str());
-      return error_message.str();
-    }
-    return "no errors";
-  };
-  return execute_suite(make_test_suite(
-      "SBF::Colors",
-      fnToTest,
-      vector<TestTuple<string, uint8_t, uint8_t>>({
-          make_test<string, uint8_t, uint8_t>("should write \"\\033[38;5;15m\\033[48;5;6m\" to the stream",
-                                              "no errors",
-                                              make_tuple(kColorBrightWhite, kColorDarkCyan)),
-          make_test<string, uint8_t, uint8_t>("should write \"\\033[38;5;11m\\033[48;5;2m\" to the stream",
-                                              "no errors",
-                                              make_tuple(kColorBrightYellow, kColorDarkGreen)),
-          make_test<string, uint8_t, uint8_t>("should write \"\\033[38;5;2m\\033[48;5;13m\" to the stream",
-                                              "no errors",
-                                              make_tuple(kColorDarkGreen, kColorBrightMagenta)),
-          make_test<string, uint8_t, uint8_t>("should write \"\\033[38;5;4m\\033[48;5;1m\" to the stream",
-                                              "no errors",
-                                              make_tuple(kColorDarkBlue, kColorDarkRed)),
-      })));
+TestBundle test_Colors() {
+  return describe("SBF::Colors", []() {
+    // TODO: Find a way to check for the presence of both colors and no extra characters without regard to their order.
+    auto fnToTest = [](uint8_t foreground_color, uint8_t background_color) -> string {
+      ostringstream error_message;
+      SetForegroundColor(foreground_color);
+      SetBackgroundColor(background_color);
+      regex foreground_color_regex("\033\\[38;5;" + to_string(foreground_color) + "m");
+      regex background_color_regex("\033\\[48;5;" + to_string(background_color) + "m");
+      ostringstream os;
+      os << SBF::Colors;
+      string colors_string = os.str();
+      if (!regex_search(colors_string, foreground_color_regex)) {
+        error_message << "missing foreground color ";
+      }
+      if (!regex_search(colors_string, background_color_regex)) {
+        error_message << "missing background color ";
+      }
+      if (!regex_replace(regex_replace(colors_string, foreground_color_regex, ""), background_color_regex, "")
+               .empty()) {
+        error_message << "extra characters in stream ";
+      }
+      if (!error_message.str().empty()) {
+        error_message << " actual: " << escape_string(os.str());
+        return error_message.str();
+      }
+      return "no errors";
+    };
+    return TestBundle(
+        {
+            it("should write \"\\033[38;5;15m\\033[48;5;6m\" to the stream",
+               [=]() { expect(fnToTest(kColorBrightWhite, kColorDarkCyan)).toEqual("no errors"); }),
+            it("should write \"\\033[38;5;11m\\033[48;5;2m\" to the stream",
+               [=]() { expect(fnToTest(kColorBrightYellow, kColorDarkGreen)).toEqual("no errors"); }),
+            it("should write \"\\033[38;5;2m\\033[48;5;13m\" to the stream",
+               [=]() { expect(fnToTest(kColorDarkGreen, kColorBrightMagenta)).toEqual("no errors"); }),
+            it("should write \"\\033[38;5;4m\\033[48;5;1m\" to the stream",
+               [=]() { expect(fnToTest(kColorDarkBlue, kColorDarkRed)).toEqual("no errors"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_TrueColorForeground() {
-  // TODO: test_TrueColorForeground();
-  return TestResults().skip("// TODO: test_TrueColorForeground");
+TestBundle test_TrueColorForeground() {
+  return describe("TrueColorForeground", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_TrueColorBackground() {
-  // TODO: test_TrueColorBackground();
-  return TestResults().skip("// TODO: test_TrueColorBackground");
+TestBundle test_TrueColorBackground() {
+  return describe("TrueColorBackground", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-int main(int argc, char* argv[]) {
-  TestResults results;
-
-  results += test_FillColors();
-  results += test_GetBackgroundColor();
-  results += test_GetForegroundColor();
-  results += test_SetBackgroundColor();
-  results += test_SetForegroundColor();
-  results += test_Reset();
-  results += test_ForegroundColor();
-  results += test_BackgroundColor();
-  results += test_Colors();
-  results += test_TrueColorForeground();
-  results += test_TrueColorBackground();
-
-  PrintResults(cout, results);
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_FillColors(),
+      test_GetBackgroundColor(),
+      test_GetForegroundColor(),
+      test_SetBackgroundColor(),
+      test_SetForegroundColor(),
+      test_Reset(),
+      test_ForegroundColor(),
+      test_BackgroundColor(),
+      test_Colors(),
+      test_TrueColorForeground(),
+      test_TrueColorBackground(),
+  });
 }

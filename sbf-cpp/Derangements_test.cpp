@@ -3,14 +3,13 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <tuple>
 #include <vector>
 
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 }  // namespace
 
@@ -75,175 +74,196 @@ const DerangementType kDerangementRegression = {
     11,
 };
 
-TestResults test_GetDerangement() {
-  return execute_suite<DerangementType, int>(make_test_suite(
-      "SBF::GetDerangement",
-      GetDerangement,
-      vector<TestTuple<DerangementType, int>>({
-          make_test<DerangementType, int>(
-              "should get {0, \"\", \"\", 0} for invalid derangement id 0", {0, "", "", 0}, make_tuple(0)),
-          make_test<DerangementType, int>(
-              "should get amnesia for derangement id 1", kDerangementAmnesia, make_tuple(1)),
-          make_test<DerangementType, int>(
-              "should get delusions of grandeur for derangement id 2", kDerangementDelusionsOfGrandeur, make_tuple(2)),
-          make_test<DerangementType, int>(
-              "should get fantasy for derangement id 3", kDerangementFantasy, make_tuple(3)),
-          make_test<DerangementType, int>(
-              "should get manic-depression for derangement id 4", kDerangementManicDepression, make_tuple(4)),
-          make_test<DerangementType, int>("should get multiple personalities for derangement id 5",
-                                          kDerangementMultiplePersonalities,
-                                          make_tuple(5)),
-          make_test<DerangementType, int>(
-              "should get obsession for derangement id 6", kDerangementObsession, make_tuple(6)),
-          make_test<DerangementType, int>(
-              "should get overcompensation for derangement id 7", kDerangementOvercompensation, make_tuple(7)),
-          make_test<DerangementType, int>(
-              "should get paranoia for derangement id 8", kDerangementParanoia, make_tuple(8)),
-          make_test<DerangementType, int>(
-              "should get perfection for derangement id 9", kDerangementPerfection, make_tuple(9)),
-          make_test<DerangementType, int>(
-              "should get regression for derangement id 10", kDerangementRegression, make_tuple(10)),
-          make_test<DerangementType, int>(
-              "should get {0, \"\", \"\", 0} for invalid derangement id 11", {0, "", "", 0}, make_tuple(11)),
-      })));
+TestBundle test_GetDerangement() {
+  return describe("SBF::GetDerangement", []() {
+    return TestBundle(
+        {
+            it("should get {0, \"\", \"\", 0} for invalid derangement id 0",
+               []() { expect(GetDerangement(0)).toEqual({0, "", "", 0}); }),
+            it("should get amnesia for derangement id 1",
+               []() { expect(GetDerangement(1)).toEqual(kDerangementAmnesia); }),
+            it("should get delusions of grandeur for derangement id 2",
+               []() { expect(GetDerangement(2)).toEqual(kDerangementDelusionsOfGrandeur); }),
+            it("should get fantasy for derangement id 3",
+               []() { expect(GetDerangement(3)).toEqual(kDerangementFantasy); }),
+            it("should get manic-depression for derangement id 4",
+               []() { expect(GetDerangement(4)).toEqual(kDerangementManicDepression); }),
+            it("should get multiple personalities for derangement id 5",
+               []() { expect(GetDerangement(5)).toEqual(kDerangementMultiplePersonalities); }),
+            it("should get obsession for derangement id 6",
+               []() { expect(GetDerangement(6)).toEqual(kDerangementObsession); }),
+            it("should get overcompensation for derangement id 7",
+               []() { expect(GetDerangement(7)).toEqual(kDerangementOvercompensation); }),
+            it("should get paranoia for derangement id 8",
+               []() { expect(GetDerangement(8)).toEqual(kDerangementParanoia); }),
+            it("should get perfection for derangement id 9",
+               []() { expect(GetDerangement(9)).toEqual(kDerangementPerfection); }),
+            it("should get regression for derangement id 10",
+               []() { expect(GetDerangement(10)).toEqual(kDerangementRegression); }),
+            it("should get {0, \"\", \"\", 0} for invalid derangement id 11",
+               []() { expect(GetDerangement(11)).toEqual({0, "", "", 0}); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_FillDerangements() {
-  auto fnToTest = []() -> string {
-    ostringstream error_message;
-    vector<DerangementType> expected = {
-        kDerangementAmnesia,
-        kDerangementDelusionsOfGrandeur,
-        kDerangementFantasy,
-        kDerangementManicDepression,
-        kDerangementMultiplePersonalities,
-        kDerangementObsession,
-        kDerangementOvercompensation,
-        kDerangementParanoia,
-        kDerangementPerfection,
-        kDerangementRegression,
+TestBundle test_FillDerangements() {
+  return describe("SBF::FillDerangements", []() {
+    return TestBundle(
+        {
+            it("should fill derangements",
+               []() {
+                 vector<DerangementType> expected = {
+                     kDerangementAmnesia,
+                     kDerangementDelusionsOfGrandeur,
+                     kDerangementFantasy,
+                     kDerangementManicDepression,
+                     kDerangementMultiplePersonalities,
+                     kDerangementObsession,
+                     kDerangementOvercompensation,
+                     kDerangementParanoia,
+                     kDerangementPerfection,
+                     kDerangementRegression,
+                 };
+                 vector<DerangementType> actual = {{-1, "This should be removed.", "This should be removed.", 255}};
+                 FillDerangements(actual);
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
+}
+
+TestBundle test_DerangementType_operator_extract() {
+  return describe("SBF::DerangementType::operator<<", []() {
+    auto fnToTest = [](const DerangementType& derangement) {
+      ostringstream os;
+      os << derangement;
+      return os.str();
     };
-    vector<DerangementType> actual = {{-1, "This should be removed.", "This should be removed.", 255}};
-    FillDerangements(actual);
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return "no errors";
-  };
-  return execute_suite<string>(
-      make_test_suite("SBF::FillDerangements",
-                      fnToTest,
-                      vector<TestTuple<string>>({
-                          make_test<string>("should fill derangements", "no errors", make_tuple()),
-                      })));
+    return TestBundle(
+        {
+            it("should print amnesia",
+               [=]() {
+                 expect(fnToTest(kDerangementAmnesia))
+                     .toEqual("Derangement: {id: 1, label: \"Amnesia\", description: \""
+                              + kDerangementAmnesia.description + "\", textColor: 1}");
+               }),
+            it("should print delusions of grandeur",
+               [=]() {
+                 expect(fnToTest(kDerangementDelusionsOfGrandeur))
+                     .toEqual("Derangement: {id: 2, label: \"Delusions of Grandeur\", description: \""
+                              + kDerangementDelusionsOfGrandeur.description + "\", textColor: 5}");
+               }),
+            it("should print fantasy",
+               [=]() {
+                 expect(fnToTest(kDerangementFantasy))
+                     .toEqual("Derangement: {id: 3, label: \"Fantasy\", description: \""
+                              + kDerangementFantasy.description + "\", textColor: 3}");
+               }),
+            it("should print manic depression",
+               [=]() {
+                 expect(fnToTest(kDerangementManicDepression))
+                     .toEqual("Derangement: {id: 4, label: \"Manic-Depression\", description: \""
+                              + kDerangementManicDepression.description + "\", textColor: 7}");
+               }),
+            it("should print multiple personalities",
+               [=]() {
+                 expect(fnToTest(kDerangementMultiplePersonalities))
+                     .toEqual("Derangement: {id: 5, label: \"Multiple Personalities\", description: \""
+                              + kDerangementMultiplePersonalities.description + "\", textColor: 4}");
+               }),
+            it("should print obsession",
+               [=]() {
+                 expect(fnToTest(kDerangementObsession))
+                     .toEqual("Derangement: {id: 6, label: \"Obsession\", description: \""
+                              + kDerangementObsession.description + "\", textColor: 10}");
+               }),
+            it("should print overcompensation",
+               [=]() {
+                 expect(fnToTest(kDerangementOvercompensation))
+                     .toEqual("Derangement: {id: 7, label: \"Overcompensation\", description: \""
+                              + kDerangementOvercompensation.description + "\", textColor: 14}");
+               }),
+            it("should print paranoia",
+               [=]() {
+                 expect(fnToTest(kDerangementParanoia))
+                     .toEqual("Derangement: {id: 8, label: \"Paranoia\", description: \""
+                              + kDerangementParanoia.description + "\", textColor: 9}");
+               }),
+            it("should print perfection",
+               [=]() {
+                 expect(fnToTest(kDerangementPerfection))
+                     .toEqual("Derangement: {id: 9, label: \"Perfection\", description: \""
+                              + kDerangementPerfection.description + "\", textColor: 13}");
+               }),
+            it("should print regression",
+               [=]() {
+                 expect(fnToTest(kDerangementRegression))
+                     .toEqual("Derangement: {id: 10, label: \"Regression\", description: \""
+                              + kDerangementRegression.description + "\", textColor: 11}");
+               }),
+            it("should print an unknown derangement",
+               [=]() {
+                 expect(fnToTest(DerangementType{0, "MyLabel", "My Description", 5}))
+                     .toEqual(
+                         "Derangement: {id: 0, label: \"MyLabel\", description: \"My Description\", textColor: 5}");
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_DerangementType_operator_extract() {
-  return execute_suite<string, DerangementType>(make_test_suite(
-      "SBF::DerangementType::operator<<",
-      [](const DerangementType& derangement) {
-        ostringstream os;
-        os << derangement;
-        return os.str();
-      },
-      vector<TestTuple<string, DerangementType>>({
-          make_test<string, DerangementType>("should print amnesia",
-                                             "Derangement: {id: 1, label: \"Amnesia\", description: \""
-                                                 + kDerangementAmnesia.description + "\", textColor: 1}",
-                                             make_tuple(kDerangementAmnesia)),
-          make_test<string, DerangementType>("should print delusions of grandeur",
-                                             "Derangement: {id: 2, label: \"Delusions of Grandeur\", description: \""
-                                                 + kDerangementDelusionsOfGrandeur.description + "\", textColor: 5}",
-                                             make_tuple(kDerangementDelusionsOfGrandeur)),
-          make_test<string, DerangementType>("should print fantasy",
-                                             "Derangement: {id: 3, label: \"Fantasy\", description: \""
-                                                 + kDerangementFantasy.description + "\", textColor: 3}",
-                                             make_tuple(kDerangementFantasy)),
-          make_test<string, DerangementType>("should print manic depression",
-                                             "Derangement: {id: 4, label: \"Manic-Depression\", description: \""
-                                                 + kDerangementManicDepression.description + "\", textColor: 7}",
-                                             make_tuple(kDerangementManicDepression)),
-          make_test<string, DerangementType>("should print multiple personalities",
-                                             "Derangement: {id: 5, label: \"Multiple Personalities\", description: \""
-                                                 + kDerangementMultiplePersonalities.description + "\", textColor: 4}",
-                                             make_tuple(kDerangementMultiplePersonalities)),
-          make_test<string, DerangementType>("should print obsession",
-                                             "Derangement: {id: 6, label: \"Obsession\", description: \""
-                                                 + kDerangementObsession.description + "\", textColor: 10}",
-                                             make_tuple(kDerangementObsession)),
-          make_test<string, DerangementType>("should print overcompensation",
-                                             "Derangement: {id: 7, label: \"Overcompensation\", description: \""
-                                                 + kDerangementOvercompensation.description + "\", textColor: 14}",
-                                             make_tuple(kDerangementOvercompensation)),
-          make_test<string, DerangementType>("should print paranoia",
-                                             "Derangement: {id: 8, label: \"Paranoia\", description: \""
-                                                 + kDerangementParanoia.description + "\", textColor: 9}",
-                                             make_tuple(kDerangementParanoia)),
-          make_test<string, DerangementType>("should print perfection",
-                                             "Derangement: {id: 9, label: \"Perfection\", description: \""
-                                                 + kDerangementPerfection.description + "\", textColor: 13}",
-                                             make_tuple(kDerangementPerfection)),
-          make_test<string, DerangementType>("should print regression",
-                                             "Derangement: {id: 10, label: \"Regression\", description: \""
-                                                 + kDerangementRegression.description + "\", textColor: 11}",
-                                             make_tuple(kDerangementRegression)),
-          make_test<string, DerangementType>(
-              "should print an unknown derangement",
-              "Derangement: {id: 0, label: \"MyLabel\", description: \"My Description\", textColor: 5}",
-              make_tuple(DerangementType{0, "MyLabel", "My Description", 5})),
-      })));
+TestBundle test_DerangementType_operator_equal_to() {
+  return describe("SBF::DerangementType::operator==", []() {
+    auto fnToTest = [](const DerangementType& left, const DerangementType& right) { return left == right; };
+    return TestBundle(
+        {
+            it("should return true when comparing a derangement to itself",
+               [=]() {
+                 expect(fnToTest(kDerangementDelusionsOfGrandeur, kDerangementDelusionsOfGrandeur)).toEqual(true);
+               }),
+            it("should return true when comparing two different instances created with the same values",
+               [=]() {
+                 expect(
+                     fnToTest(kDerangementFantasy, DerangementType({3, "Fantasy", kDerangementFantasy.description, 3})))
+                     .toEqual(true);
+               }),
+            it("should return false when comparing two different derangements",
+               [=]() { expect(fnToTest(kDerangementManicDepression, kDerangementParanoia)).toEqual(false); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_DerangementType_operator_equal_to() {
-  return execute_suite<bool, DerangementType, DerangementType>(make_test_suite(
-      "SBF::DerangementType::operator==",
-      [](const DerangementType& left, const DerangementType& right) { return left == right; },
-      vector<TestTuple<bool, DerangementType, DerangementType>>({
-          make_test<bool, DerangementType, DerangementType>(
-              "should return true when comparing a derangement to itself",
-              true,
-              make_tuple(kDerangementDelusionsOfGrandeur, kDerangementDelusionsOfGrandeur)),
-          make_test<bool, DerangementType, DerangementType>(
-              "should return true when comparing two different instances created with the same values",
-              true,
-              make_tuple(kDerangementFantasy, DerangementType({3, "Fantasy", kDerangementFantasy.description, 3}))),
-          make_test<bool, DerangementType, DerangementType>(
-              "should return false when comparing two different derangements",
-              false,
-              make_tuple(kDerangementManicDepression, kDerangementParanoia)),
-      })));
+TestBundle test_DerangementType_operator_not_equal_to() {
+  return describe("SBF::DerangementType::operator!=", []() {
+    auto fnToTest = [](const DerangementType& left, const DerangementType& right) { return left != right; };
+    return TestBundle(
+        {
+            it("should return false when comparing a derangement to itself",
+               [=]() {
+                 expect(fnToTest(kDerangementDelusionsOfGrandeur, kDerangementDelusionsOfGrandeur)).toEqual(false);
+               }),
+            it("should return false when comparing two different instances created with the same values",
+               [=]() {
+                 expect(
+                     fnToTest(kDerangementFantasy, DerangementType({3, "Fantasy", kDerangementFantasy.description, 3})))
+                     .toEqual(false);
+               }),
+            it("should return true when comparing two different derangements",
+               [=]() { expect(fnToTest(kDerangementManicDepression, kDerangementParanoia)).toEqual(true); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_DerangementType_operator_not_equal_to() {
-  return execute_suite<bool, DerangementType, DerangementType>(make_test_suite(
-      "SBF::DerangementType::operator!=",
-      [](const DerangementType& left, const DerangementType& right) { return left != right; },
-      vector<TestTuple<bool, DerangementType, DerangementType>>({
-          make_test<bool, DerangementType, DerangementType>(
-              "should return false when comparing a derangement to itself",
-              false,
-              make_tuple(kDerangementDelusionsOfGrandeur, kDerangementDelusionsOfGrandeur)),
-          make_test<bool, DerangementType, DerangementType>(
-              "should return false when comparing two different instances created with the same values",
-              false,
-              make_tuple(kDerangementFantasy, DerangementType({3, "Fantasy", kDerangementFantasy.description, 3}))),
-          make_test<bool, DerangementType, DerangementType>(
-              "should return true when comparing two different derangements",
-              true,
-              make_tuple(kDerangementManicDepression, kDerangementParanoia)),
-      })));
-}
-
-int main(int argc, char* argv[]) {
-  TestResults results;
-
-  results += test_DerangementType_operator_extract();
-  results += test_DerangementType_operator_equal_to();
-  results += test_DerangementType_operator_not_equal_to();
-  results += test_GetDerangement();
-  results += test_FillDerangements();
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_DerangementType_operator_extract(),
+      test_DerangementType_operator_equal_to(),
+      test_DerangementType_operator_not_equal_to(),
+      test_GetDerangement(),
+      test_FillDerangements(),
+  });
 }

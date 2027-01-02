@@ -4,7 +4,7 @@ A Vampire: The Masquerade character generator: original DOS programs in `dos/old
 
 - Never change the files in `dos/old-sbf`. They are the only copies of the original.
 - Do not commit QuickBASIC 4.5. It belongs in `dos/qb45`, which Git ignores.
-- Each module in `sbf-cpp` has a `<Module>_test.cpp`, added in `sbf-cpp/CMakeLists.txt`.
+- Each module in `sbf-cpp` has a `<Module>_test.cpp`, added in `sbf-cpp/CMakeLists.txt`. The tests use [JTest](https://github.com/headhunter45/JTest), at the commit in `SBF_JTEST_TAG`. `sbf-cpp/test_helpers.h` has the helpers for comparing lists and running tests.
 - Read `docs/original-programs.md` before working on the DOS programs, and `docs/plans/terminal-interface.md` before changing screens.
 
 ## Workflow

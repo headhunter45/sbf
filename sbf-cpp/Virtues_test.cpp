@@ -3,14 +3,13 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <tuple>
 #include <vector>
 
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 }  // End namespace
 
@@ -25,50 +24,44 @@ const std::string kVirtueLabels[] = {
     kVirtueConscienceLabel,
 };
 
-TestResults test_GetVirtueLabel() {
-  return execute_suite<string, int>(make_test_suite(
-      "SBF::GetVirtueLabel",
-      GetVirtueLabel,
-      vector<TestTuple<string, int>>({
-          make_test<string, int>("should get \"\" for invalid virtue id 0", "", make_tuple(0)),
-          make_test<string, int>("should get \"Self-Control\" for virtue id 1", "Self-Control", make_tuple(1)),
-          make_test<string, int>("should get \"Courage\" for virtue id 2", "Courage", make_tuple(2)),
-          make_test<string, int>("should get \"Conscience\" for virtue id 3", "Conscience", make_tuple(3)),
-          make_test<string, int>("should get \"\" for invalid virtue id 4", "", make_tuple(4)),
-      })));
+TestBundle test_GetVirtueLabel() {
+  return describe("SBF::GetVirtueLabel", []() {
+    return TestBundle(
+        {
+            it("should get \"\" for invalid virtue id 0", []() { expect(GetVirtueLabel(0)).toEqual(""); }),
+            it("should get \"Self-Control\" for virtue id 1",
+               []() { expect(GetVirtueLabel(1)).toEqual("Self-Control"); }),
+            it("should get \"Courage\" for virtue id 2", []() { expect(GetVirtueLabel(2)).toEqual("Courage"); }),
+            it("should get \"Conscience\" for virtue id 3", []() { expect(GetVirtueLabel(3)).toEqual("Conscience"); }),
+            it("should get \"\" for invalid virtue id 4", []() { expect(GetVirtueLabel(4)).toEqual(""); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_FillVirtueLabels() {
-  auto fnToTest = []() -> string {
-    ostringstream error_message;
-    vector<string> expected = {
-        kVirtueSelfControlLabel,
-        kVirtueCourageLabel,
-        kVirtueConscienceLabel,
-    };
-    vector<string> actual = {"This should be removed."};
-    FillVirtueLabels(actual);
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return "no errors";
-  };
-  return execute_suite<string>(make_test_suite("SBF::FillVirtueLabels",
-                                               fnToTest,
-                                               vector<TestTuple<string>>({
-                                                   make_test<string>("should fill ranks", "no errors", make_tuple()),
-                                               })));
+TestBundle test_FillVirtueLabels() {
+  return describe("SBF::FillVirtueLabels", []() {
+    return TestBundle(
+        {
+            it("should fill ranks",
+               []() {
+                 vector<string> expected = {
+                     kVirtueSelfControlLabel,
+                     kVirtueCourageLabel,
+                     kVirtueConscienceLabel,
+                 };
+                 vector<string> actual = {"This should be removed."};
+                 FillVirtueLabels(actual);
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-int main(int argc, char* argv[]) {
-  TestResults results;
-
-  results += test_GetVirtueLabel();
-  results += test_FillVirtueLabels();
-
-  PrintResults(cout, results);
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_GetVirtueLabel(),
+      test_FillVirtueLabels(),
+  });
 }

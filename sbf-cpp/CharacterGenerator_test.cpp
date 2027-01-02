@@ -3,23 +3,28 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <tuple>
 #include <vector>
 
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using std::cout;
 }  // End namespace
 
-int main(int argc, char* argv[]) {
-  TestResults results;
+TestBundle test_CharacterGenerator() {
+  return describe("SBF::CharacterGenerator::*", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
+}
 
-  results.skip("// TODO: SBF::CharacterGenerator::*");
-
-  PrintResults(cout, results);
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_CharacterGenerator(),
+  });
 }

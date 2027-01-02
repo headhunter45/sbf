@@ -5,15 +5,14 @@
 #include <regex>
 #include <sstream>
 #include <string>
-#include <tuple>
 #include <vector>
 
 #include "Colors.h"
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 }  // End namespace
 
@@ -21,110 +20,187 @@ string escape_string(const string& text, const string& pattern = "\033", const s
   return regex_replace(text, regex(pattern), replace);
 }
 
-TestResults test_MenuItem_constructor() {
-  return TestResults().skip("// TODO: test_MenuItem_constructor");
+TestBundle test_MenuItem_constructor() {
+  return describe("MenuItem_constructor", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_MenuItem_constructor_string_int() {
-  return TestResults().skip("// TODO: test_MenuItem_constructor_string_int");
+TestBundle test_MenuItem_constructor_string_int() {
+  return describe("MenuItem_constructor_string_int", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_MenuItem_constructor_string_int_int() {
-  return TestResults().skip("// TODO: test_MenuItem_constructor_string_int_int");
+TestBundle test_MenuItem_constructor_string_int_int() {
+  return describe("MenuItem_constructor_string_int_int", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_MenuItem_constructor_string_int_uint8_t() {
-  return TestResults().skip("// TODO: test_MenuItem_constructor_string_int_uint8_t");
+TestBundle test_MenuItem_constructor_string_int_uint8_t() {
+  return describe("MenuItem_constructor_string_int_uint8_t", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_MenuStyle_constructor() {
-  return TestResults().skip("// TODO: test_MenuStyle_constructor");
+TestBundle test_MenuStyle_constructor() {
+  return describe("MenuStyle_constructor", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_MenuStyle_Adjust() {
-  return TestResults().skip("// TODO: test_Menu_Style_Adjust");
+TestBundle test_MenuStyle_Adjust() {
+  return describe("Menu_Style_Adjust", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_GetRandomMenuItemId() {
-  return TestResults().skip("// TODO: test_GetRandomMenuItemId");
+TestBundle test_GetRandomMenuItemId() {
+  return describe("GetRandomMenuItemId", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_BuildMenu() {
-  return TestResults().skip("// TODO: test_BuildMenu");
+TestBundle test_BuildMenu() {
+  return describe("BuildMenu", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_BuildMenuWithValues() {
-  return TestResults().skip("// TODO: test_BuildMenuWithValues");
+TestBundle test_BuildMenuWithValues() {
+  return describe("BuildMenuWithValues", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_BuildMenuWithColors() {
-  return TestResults().skip("// TODO: test_BuildMenuWithColors");
+TestBundle test_BuildMenuWithColors() {
+  return describe("BuildMenuWithColors", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_PrintMenu() {
-  return TestResults().skip("// TODO: test_PrintMenu");
+TestBundle test_PrintMenu() {
+  return describe("PrintMenu", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_GetTitle() {
-  return TestResults().skip("// TODO: test_GetTitle");
+TestBundle test_GetTitle() {
+  return describe("GetTitle", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_GetTitleWithoutValue() {
-  return TestResults().skip("// TODO: test_GetTitleWithoutValue");
+TestBundle test_GetTitleWithoutValue() {
+  return describe("GetTitleWithoutValue", []() {
+    return TestBundle(
+        {
+            it("should be tested", []() { pending("TODO"); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_PrintWithMaybeColor() {
-  auto fnToTest = [](const string& text, uint8_t text_color, bool use_colors) -> string {
-    SetForegroundColor(kColorDefaultForeground);
-    SetBackgroundColor(kColorDefaultBackground);
-    ostringstream error_message;
-    ostringstream os;
-    PrintWithMaybeColor(os, text, text_color, use_colors);
-    if (GetForegroundColor() != kColorDefaultForeground) {
-      error_message << " Foreground color was changed to " << GetForegroundColor();
-    }
-    if (GetBackgroundColor() != kColorDefaultBackground) {
-      error_message << " Background color was changed to " << GetBackgroundColor();
-    }
-    if (error_message.str().size() > 0) {
-      return error_message.str();
-    }
-    return escape_string(os.str());
-  };
-  return execute_suite(
-      make_test_suite("SBF::PrintWithMaybeColor",
-                      fnToTest,
-                      vector<TestTuple<string, string, uint8_t, bool>>({
-                          make_test<string, string, uint8_t, bool>(
-                              "should write \"Hello, world!\" in dark yellow and reset the color afterward",
-                              "\\033[38;5;3mHello, world!\\033[38;5;15m",
-                              make_tuple(string("Hello, world!"), kColorDarkYellow, true)),
-                          make_test<string, string, uint8_t, bool>(
-                              "should print \"much less than we should\" without changing the color",
-                              "much less than we should",
-                              make_tuple(string("much less than we should"), kColorDarkGreen, false)),
-                      })));
+TestBundle test_PrintWithMaybeColor() {
+  return describe("SBF::PrintWithMaybeColor", []() {
+    auto fnToTest = [](const string& text, uint8_t text_color, bool use_colors) -> string {
+      SetForegroundColor(kColorDefaultForeground);
+      SetBackgroundColor(kColorDefaultBackground);
+      ostringstream error_message;
+      ostringstream os;
+      PrintWithMaybeColor(os, text, text_color, use_colors);
+      if (GetForegroundColor() != kColorDefaultForeground) {
+        error_message << " Foreground color was changed to " << GetForegroundColor();
+      }
+      if (GetBackgroundColor() != kColorDefaultBackground) {
+        error_message << " Background color was changed to " << GetBackgroundColor();
+      }
+      if (error_message.str().size() > 0) {
+        return error_message.str();
+      }
+      return escape_string(os.str());
+    };
+    return TestBundle(
+        {
+            it("should write \"Hello, world!\" in dark yellow and reset the color afterward",
+               [=]() {
+                 expect(fnToTest(string("Hello, world!"), kColorDarkYellow, true))
+                     .toEqual("\\033[38;5;3mHello, world!\\033[38;5;15m");
+               }),
+            it("should print \"much less than we should\" without changing the color",
+               [=]() {
+                 expect(fnToTest(string("much less than we should"), kColorDarkGreen, false))
+                     .toEqual("much less than we should");
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-int main(int argc, char* argv[]) {
-  TestResults results;
-
-  results += test_MenuItem_constructor();
-  results += test_MenuItem_constructor_string_int();
-  results += test_MenuItem_constructor_string_int_int();
-  results += test_MenuItem_constructor_string_int_uint8_t();
-  results += test_MenuStyle_constructor();
-  results += test_MenuStyle_Adjust();
-  results += test_GetRandomMenuItemId();
-  results += test_BuildMenu();
-  results += test_BuildMenuWithValues();
-  results += test_BuildMenuWithColors();
-  results += test_PrintMenu();
-  results += test_GetTitle();
-  results += test_GetTitleWithoutValue();
-  results += test_PrintWithMaybeColor();
-
-  PrintResults(cout, results);
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_MenuItem_constructor(),
+      test_MenuItem_constructor_string_int(),
+      test_MenuItem_constructor_string_int_int(),
+      test_MenuItem_constructor_string_int_uint8_t(),
+      test_MenuStyle_constructor(),
+      test_MenuStyle_Adjust(),
+      test_GetRandomMenuItemId(),
+      test_BuildMenu(),
+      test_BuildMenuWithValues(),
+      test_BuildMenuWithColors(),
+      test_PrintMenu(),
+      test_GetTitle(),
+      test_GetTitleWithoutValue(),
+      test_PrintWithMaybeColor(),
+  });
 }

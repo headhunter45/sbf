@@ -3,14 +3,13 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <tuple>
 #include <vector>
 
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 }  // End namespace
 
@@ -20,52 +19,48 @@ const std::string kGenderTransMaleLabel = "Trans-Male";
 const std::string kGenderTransFemaleLabel = "Trans-Female";
 const std::string kGenderNonBinaryLabel = "Non-Binary";
 
-TestResults test_GetGenderLabel() {
-  return execute_suite<string, int>(make_test_suite(
-      "SBF::GetGenderLabel",
-      GetGenderLabel,
-      vector<TestTuple<string, int>>({
-          make_test<string, int>("should get \"\" for invalid gender id 0", "", make_tuple(0)),
-          make_test<string, int>("should get \"Male\" for gender id 1", "Male", make_tuple(1)),
-          make_test<string, int>("should get \"Female\" for gender id 2", "Female", make_tuple(2)),
-          make_test<string, int>("should get \"Trans-Male\" for gender id 3", "Trans-Male", make_tuple(3)),
-          make_test<string, int>("should get \"Trans-Female\" for gender id 4", "Trans-Female", make_tuple(4)),
-          make_test<string, int>("should get \"Non-Binary\" for gender id 5", "Non-Binary", make_tuple(5)),
-          make_test<string, int>("should get \"\" for invalid gender id 6", "", make_tuple(6)),
-      })));
+TestBundle test_GetGenderLabel() {
+  return describe("SBF::GetGenderLabel", []() {
+    return TestBundle(
+        {
+            it("should get \"\" for invalid gender id 0", []() { expect(GetGenderLabel(0)).toEqual(""); }),
+            it("should get \"Male\" for gender id 1", []() { expect(GetGenderLabel(1)).toEqual("Male"); }),
+            it("should get \"Female\" for gender id 2", []() { expect(GetGenderLabel(2)).toEqual("Female"); }),
+            it("should get \"Trans-Male\" for gender id 3", []() { expect(GetGenderLabel(3)).toEqual("Trans-Male"); }),
+            it("should get \"Trans-Female\" for gender id 4",
+               []() { expect(GetGenderLabel(4)).toEqual("Trans-Female"); }),
+            it("should get \"Non-Binary\" for gender id 5", []() { expect(GetGenderLabel(5)).toEqual("Non-Binary"); }),
+            it("should get \"\" for invalid gender id 6", []() { expect(GetGenderLabel(6)).toEqual(""); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_FillGenderLabels() {
-  auto fnToTest = []() -> string {
-    ostringstream error_message;
-    vector<string> expected = {
-        kGenderMaleLabel,
-        kGenderFemaleLabel,
-        kGenderTransMaleLabel,
-        kGenderTransFemaleLabel,
-        kGenderNonBinaryLabel,
-    };
-    vector<string> actual = {"This should be removed."};
-    FillGenderLabels(actual);
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return "no errors";
-  };
-  return execute_suite<string>(make_test_suite("SBF::FillGenderLabels",
-                                               fnToTest,
-                                               vector<TestTuple<string>>({
-                                                   make_test<string>("should fill genders", "no errors", make_tuple()),
-                                               })));
+TestBundle test_FillGenderLabels() {
+  return describe("SBF::FillGenderLabels", []() {
+    return TestBundle(
+        {
+            it("should fill genders",
+               []() {
+                 vector<string> expected = {
+                     kGenderMaleLabel,
+                     kGenderFemaleLabel,
+                     kGenderTransMaleLabel,
+                     kGenderTransFemaleLabel,
+                     kGenderNonBinaryLabel,
+                 };
+                 vector<string> actual = {"This should be removed."};
+                 FillGenderLabels(actual);
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-int main(int argc, char* argv[]) {
-  TestResults results;
-
-  results += test_GetGenderLabel();
-  results += test_FillGenderLabels();
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_GetGenderLabel(),
+      test_FillGenderLabels(),
+  });
 }

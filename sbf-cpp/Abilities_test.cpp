@@ -3,11 +3,11 @@
 #include <iostream>
 #include <sstream>
 
-#include "test.h"
+#include "test_helpers.h"
 
 namespace {
 using namespace SBF;
-using namespace Test;
+using namespace JTest;
 using namespace std;
 }  // End namespace
 
@@ -172,924 +172,1116 @@ const vector kKnowledges = {
     kKnowledgeScience,
 };
 
-TestResults test_AbilityGroup_constructor() {
-  auto fnToTest = []() { return AbilityGroup(); };
-  return execute_suite(make_test_suite(
-      "SBF::AbilityGroup::AbilityGroup()",
-      fnToTest,
-      {
-          make_test("should construct the default unknown instance", kAbilityGroupUnknown, make_tuple()),
-      }));
+TestBundle test_AbilityGroup_constructor() {
+  return describe("SBF::AbilityGroup::AbilityGroup()", []() {
+    auto fnToTest = []() { return AbilityGroup(); };
+    return TestBundle(
+        {
+            it("should construct the default unknown instance",
+               [=]() { expect(fnToTest()).toEqual(kAbilityGroupUnknown); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_constructor_int_string_string() {
-  AbilityGroup invalid_group;
-  invalid_group.id(12);
-  invalid_group.plural("plural form");
-  invalid_group.singular("singular form");
+TestBundle test_AbilityGroup_constructor_int_string_string() {
+  return describe("SBF::AbilityGroup::AbilityGroup(int, string, string)", []() {
+    AbilityGroup invalid_group;
+    invalid_group.id(12);
+    invalid_group.plural("plural form");
+    invalid_group.singular("singular form");
 
-  auto fnToTest = [](int id, const char* singular, const char* plural) { return AbilityGroup(id, singular, plural); };
-  return execute_suite(make_test_suite(
-      "SBF::AbilityGroup::AbilityGroup(int, string, string)",
-      fnToTest,
-      {
-          make_test(
-              "should construct an invalid instance", invalid_group, make_tuple(12, "singular form", "plural form")),
-          make_test("should construct knowledges", kAbilityGroupKnowledges, make_tuple(3, "Knowledge", "Knowledges")),
-          make_test("should construct skills", kAbilityGroupSkills, make_tuple(2, "Skill", "Skills")),
-          make_test("should construct talents", kAbilityGroupTalents, make_tuple(1, "Talent", "Talents")),
-          make_test("should construct the unknown instance", kAbilityGroupUnknown, make_tuple(0, "", "")),
-      }));
+    auto fnToTest = [](int id, const char* singular, const char* plural) { return AbilityGroup(id, singular, plural); };
+    return TestBundle(
+        {
+            it("should construct an invalid instance",
+               [=]() { expect(fnToTest(12, "singular form", "plural form")).toEqual(invalid_group); }),
+            it("should construct knowledges",
+               [=]() { expect(fnToTest(3, "Knowledge", "Knowledges")).toEqual(kAbilityGroupKnowledges); }),
+            it("should construct skills",
+               [=]() { expect(fnToTest(2, "Skill", "Skills")).toEqual(kAbilityGroupSkills); }),
+            it("should construct talents",
+               [=]() { expect(fnToTest(1, "Talent", "Talents")).toEqual(kAbilityGroupTalents); }),
+            it("should construct the unknown instance",
+               [=]() { expect(fnToTest(0, "", "")).toEqual(kAbilityGroupUnknown); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_GetAbilityCount() {
-  auto fnToTest = [](const AbilityGroup& group) { return group.GetAbilityCount(); };
-  return execute_suite(
-      make_test_suite("SBF::AbilityGroup::GetAbilityCount()",
-                      fnToTest,
-                      {
-                          make_test("should get 0 for an invalid instance", 0, make_tuple(kAbilityGroupUnknown)),
-                          make_test("should get 10 for knowledges", 10, make_tuple(kAbilityGroupKnowledges)),
-                          make_test("should get 10 for skills", 10, make_tuple(kAbilityGroupSkills)),
-                          make_test("should get 10 for talents", 10, make_tuple(kAbilityGroupTalents)),
-                      }));
+TestBundle test_AbilityGroup_GetAbilityCount() {
+  return describe("SBF::AbilityGroup::GetAbilityCount()", []() {
+    auto fnToTest = [](const AbilityGroup& group) { return group.GetAbilityCount(); };
+    return TestBundle(
+        {
+            it("should get 0 for an invalid instance", [=]() { expect(fnToTest(kAbilityGroupUnknown)).toEqual(0); }),
+            it("should get 10 for knowledges", [=]() { expect(fnToTest(kAbilityGroupKnowledges)).toEqual(10); }),
+            it("should get 10 for skills", [=]() { expect(fnToTest(kAbilityGroupSkills)).toEqual(10); }),
+            it("should get 10 for talents", [=]() { expect(fnToTest(kAbilityGroupTalents)).toEqual(10); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_GetAbilityLabels() {
-  string no_errors = "no errors";
-  auto fnToTest = [no_errors](vector<string> expected, const AbilityGroup& group) {
-    ostringstream error_message;
-    vector actual = group.GetAbilityLabels();
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return no_errors;
-  };
-  return execute_suite(make_test_suite(
-      "SBF::AbilityGroup::GetAbilityLabels()",
-      fnToTest,
-      {
-          make_test("should get knowledges",
-                    no_errors,
-                    make_tuple(kKnowledgeLabels, AbilityGroup::FromId(kAbilityGroupKnowledgesId))),
-          make_test(
-              "should get skills", no_errors, make_tuple(kSkillLabels, AbilityGroup::FromId(kAbilityGroupSkillsId))),
-          make_test(
-              "should get talents", no_errors, make_tuple(kTalentLabels, AbilityGroup::FromId(kAbilityGroupTalentsId))),
-          make_test("should get empty for an invalid instance",
-                    no_errors,
-                    make_tuple(vector<string>(), AbilityGroup::FromId(15))),
-      }));
+TestBundle test_AbilityGroup_GetAbilityLabels() {
+  return describe("SBF::AbilityGroup::GetAbilityLabels()", []() {
+    auto fnToTest = [](vector<string> expected, const AbilityGroup& group) {
+      vector actual = group.GetAbilityLabels();
+      ExpectEqualLists(actual, expected);
+    };
+    return TestBundle(
+        {
+            it("should get knowledges",
+               [=]() { fnToTest(kKnowledgeLabels, AbilityGroup::FromId(kAbilityGroupKnowledgesId)); }),
+            it("should get skills", [=]() { fnToTest(kSkillLabels, AbilityGroup::FromId(kAbilityGroupSkillsId)); }),
+            it("should get talents", [=]() { fnToTest(kTalentLabels, AbilityGroup::FromId(kAbilityGroupTalentsId)); }),
+            it("should get empty for an invalid instance",
+               [=]() { fnToTest(vector<string>(), AbilityGroup::FromId(15)); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_id_getter() {
-  auto fnToTest = [](int id) {
-    AbilityGroup ability_group(id, "", "");
-    return ability_group.id();
-  };
-  return execute_suite(make_test_suite("SBF::AbilityGroup::id()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get 12", 12, make_tuple(12)),
-                                           make_test("should get -1", -1, make_tuple(-1)),
-                                           make_test("should get 2", 2, make_tuple(2)),
-                                       }));
+TestBundle test_AbilityGroup_id_getter() {
+  return describe("SBF::AbilityGroup::id()", []() {
+    auto fnToTest = [](int id) {
+      AbilityGroup ability_group(id, "", "");
+      return ability_group.id();
+    };
+    return TestBundle(
+        {
+            it("should get 12", [=]() { expect(fnToTest(12)).toEqual(12); }),
+            it("should get -1", [=]() { expect(fnToTest(-1)).toEqual(-1); }),
+            it("should get 2", [=]() { expect(fnToTest(2)).toEqual(2); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_id_setter() {
-  auto fnToTest = [](int id) {
-    AbilityGroup ability;
-    ability.id(id);
-    return ability.id();
-  };
-  return execute_suite(make_test_suite("SBF::AbilityGroup::id(int)",
-                                       fnToTest,
-                                       {
-                                           make_test("should set 16", 16, make_tuple(16)),
-                                           make_test("should set -99", -99, make_tuple(-99)),
-                                           make_test("should set 3", 3, make_tuple(3)),
-                                       }));
+TestBundle test_AbilityGroup_id_setter() {
+  return describe("SBF::AbilityGroup::id(int)", []() {
+    auto fnToTest = [](int id) {
+      AbilityGroup ability;
+      ability.id(id);
+      return ability.id();
+    };
+    return TestBundle(
+        {
+            it("should set 16", [=]() { expect(fnToTest(16)).toEqual(16); }),
+            it("should set -99", [=]() { expect(fnToTest(-99)).toEqual(-99); }),
+            it("should set 3", [=]() { expect(fnToTest(3)).toEqual(3); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_plural_getter() {
-  auto fnToTest = [](const char* plural) {
-    AbilityGroup ability(-1, "singular", plural);
-    return ability.plural();
-  };
-  return execute_suite(make_test_suite("SBF::AbilityGroup::plural()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get Talents", string("Talents"), make_tuple("Talents")),
-                                           make_test("should get birds", string("birds"), make_tuple("birds")),
-                                           make_test("should get an empty string", string(""), make_tuple("")),
-                                       }));
+TestBundle test_AbilityGroup_plural_getter() {
+  return describe("SBF::AbilityGroup::plural()", []() {
+    auto fnToTest = [](const char* plural) {
+      AbilityGroup ability(-1, "singular", plural);
+      return ability.plural();
+    };
+    return TestBundle(
+        {
+            it("should get Talents", [=]() { expect(fnToTest("Talents")).toEqual(string("Talents")); }),
+            it("should get birds", [=]() { expect(fnToTest("birds")).toEqual(string("birds")); }),
+            it("should get an empty string", [=]() { expect(fnToTest("")).toEqual(string("")); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_plural_setter() {
-  auto fnToTest = [](const char* plural) {
-    AbilityGroup ability(-1, "singular", "plural");
-    ability.plural(plural);
-    return ability.plural();
-  };
-  return execute_suite(make_test_suite("SBF::AbilityGroup::plural(string)",
-                                       fnToTest,
-                                       {
-                                           make_test("should set Talents", string("Talents"), make_tuple("Talents")),
-                                           make_test("should set birds", string("birds"), make_tuple("birds")),
-                                           make_test("should set an empty string", string(""), make_tuple("")),
-                                       }));
+TestBundle test_AbilityGroup_plural_setter() {
+  return describe("SBF::AbilityGroup::plural(string)", []() {
+    auto fnToTest = [](const char* plural) {
+      AbilityGroup ability(-1, "singular", "plural");
+      ability.plural(plural);
+      return ability.plural();
+    };
+    return TestBundle(
+        {
+            it("should set Talents", [=]() { expect(fnToTest("Talents")).toEqual(string("Talents")); }),
+            it("should set birds", [=]() { expect(fnToTest("birds")).toEqual(string("birds")); }),
+            it("should set an empty string", [=]() { expect(fnToTest("")).toEqual(string("")); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_singular_getter() {
-  auto fnToTest = [](const char* singular) {
-    AbilityGroup ability(-1, singular, "plural");
-    return ability.singular();
-  };
-  return execute_suite(make_test_suite("SBF::AbilityGroup::singular()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get Talents", string("Talents"), make_tuple("Talents")),
-                                           make_test("should get birds", string("birds"), make_tuple("birds")),
-                                           make_test("should get an empty string", string(""), make_tuple("")),
-                                       }));
+TestBundle test_AbilityGroup_singular_getter() {
+  return describe("SBF::AbilityGroup::singular()", []() {
+    auto fnToTest = [](const char* singular) {
+      AbilityGroup ability(-1, singular, "plural");
+      return ability.singular();
+    };
+    return TestBundle(
+        {
+            it("should get Talents", [=]() { expect(fnToTest("Talents")).toEqual(string("Talents")); }),
+            it("should get birds", [=]() { expect(fnToTest("birds")).toEqual(string("birds")); }),
+            it("should get an empty string", [=]() { expect(fnToTest("")).toEqual(string("")); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_singular_setter() {
-  auto fnToTest = [](const char* singular) {
-    AbilityGroup ability(-1, "singular", "plural");
-    ability.singular(singular);
-    return ability.singular();
-  };
-  return execute_suite(make_test_suite("SBF::AbilityGroup::singular(string)",
-                                       fnToTest,
-                                       {
-                                           make_test("should set Talents", string("Talents"), make_tuple("Talents")),
-                                           make_test("should set birds", string("birds"), make_tuple("birds")),
-                                           make_test("should set an empty string", string(""), make_tuple("")),
-                                       }));
+TestBundle test_AbilityGroup_singular_setter() {
+  return describe("SBF::AbilityGroup::singular(string)", []() {
+    auto fnToTest = [](const char* singular) {
+      AbilityGroup ability(-1, "singular", "plural");
+      ability.singular(singular);
+      return ability.singular();
+    };
+    return TestBundle(
+        {
+            it("should set Talents", [=]() { expect(fnToTest("Talents")).toEqual(string("Talents")); }),
+            it("should set birds", [=]() { expect(fnToTest("birds")).toEqual(string("birds")); }),
+            it("should set an empty string", [=]() { expect(fnToTest("")).toEqual(string("")); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_operator_equal_to() {
-  AbilityGroup skills = AbilityGroup::FromId(kAbilityGroupSkillsId);
-  AbilityGroup talents = AbilityGroup::FromId(kAbilityGroupTalentsId);
-  return execute_suite(make_test_suite(
-      "SBF::AbilityGroup::operator==",
-      [](const AbilityGroup& left, const AbilityGroup& right) { return left == right; },
-      {
-          make_test("should return true when comparing an ability group to itself", true, make_tuple(talents, talents)),
-          make_test("should return true when comparing two different instances created with the same values",
-                    true,
-                    make_tuple(skills, AbilityGroup({skills.id(), skills.singular(), skills.plural()}))),
-          make_test(
-              "should return false when comparing two different ability gropus",
-              false,
-              make_tuple(AbilityGroup::FromId(kAbilityGroupKnowledgesId), AbilityGroup::FromId(kAbilityGroupSkillsId))),
-      }));
+TestBundle test_AbilityGroup_operator_equal_to() {
+  return describe("SBF::AbilityGroup::operator==", []() {
+    AbilityGroup skills = AbilityGroup::FromId(kAbilityGroupSkillsId);
+    AbilityGroup talents = AbilityGroup::FromId(kAbilityGroupTalentsId);
+
+    auto fnToTest = [](const AbilityGroup& left, const AbilityGroup& right) { return left == right; };
+    return TestBundle(
+        {
+            it("should return true when comparing an ability group to itself",
+               [=]() { expect(fnToTest(talents, talents)).toEqual(true); }),
+            it("should return true when comparing two different instances created with the same values",
+               [=]() {
+                 expect(fnToTest(skills, AbilityGroup({skills.id(), skills.singular(), skills.plural()})))
+                     .toEqual(true);
+               }),
+            it("should return false when comparing two different ability gropus",
+               [=]() {
+                 expect(fnToTest(AbilityGroup::FromId(kAbilityGroupKnowledgesId),
+                                 AbilityGroup::FromId(kAbilityGroupSkillsId)))
+                     .toEqual(false);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_operator_not_equal_to() {
-  AbilityGroup skills = AbilityGroup::FromId(kAbilityGroupSkillsId);
-  return execute_suite(make_test_suite(
-      "SBF::AbilityGroup::operator!=",
-      [](const AbilityGroup& left, const AbilityGroup& right) { return left != right; },
-      {
-          make_test(
-              "should return false when comparing an ability group to itself",
-              false,
-              make_tuple(AbilityGroup::FromId(kAbilityGroupTalentsId), AbilityGroup::FromId(kAbilityGroupTalentsId))),
-          make_test("should return false when comparing two different instances created with the same values",
-                    false,
-                    make_tuple(skills, AbilityGroup({skills.id(), skills.singular(), skills.plural()}))),
-          make_test(
-              "should return true when comparing two different ability gropus",
-              true,
-              make_tuple(AbilityGroup::FromId(kAbilityGroupKnowledgesId), AbilityGroup::FromId(kAbilityGroupSkillsId))),
-      }));
+TestBundle test_AbilityGroup_operator_not_equal_to() {
+  return describe("SBF::AbilityGroup::operator!=", []() {
+    AbilityGroup skills = AbilityGroup::FromId(kAbilityGroupSkillsId);
+
+    auto fnToTest = [](const AbilityGroup& left, const AbilityGroup& right) { return left != right; };
+    return TestBundle(
+        {
+            it("should return false when comparing an ability group to itself",
+               [=]() {
+                 expect(fnToTest(AbilityGroup::FromId(kAbilityGroupTalentsId),
+                                 AbilityGroup::FromId(kAbilityGroupTalentsId)))
+                     .toEqual(false);
+               }),
+            it("should return false when comparing two different instances created with the same values",
+               [=]() {
+                 expect(fnToTest(skills, AbilityGroup({skills.id(), skills.singular(), skills.plural()})))
+                     .toEqual(false);
+               }),
+            it("should return true when comparing two different ability gropus",
+               [=]() {
+                 expect(fnToTest(AbilityGroup::FromId(kAbilityGroupKnowledgesId),
+                                 AbilityGroup::FromId(kAbilityGroupSkillsId)))
+                     .toEqual(true);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_static_FromId() {
-  return execute_suite(
-      make_test_suite("SBF::AbilityGroup::FromId(int)",
-                      AbilityGroup::FromId,
-                      {
-                          make_test("should get the unknown group for id 0", kAbilityGroupUnknown, make_tuple(0)),
-                          make_test("should get knowledges for id 3", kAbilityGroupKnowledges, make_tuple(3)),
-                          make_test("should get skills for id 2", kAbilityGroupSkills, make_tuple(2)),
-                          make_test("should get talents for id 1", kAbilityGroupTalents, make_tuple(1)),
-                          make_test("should get the unknown group for id 4", kAbilityGroupUnknown, make_tuple(4)),
-                      }));
+TestBundle test_AbilityGroup_static_FromId() {
+  return describe("SBF::AbilityGroup::FromId(int)", []() {
+    return TestBundle(
+        {
+            it("should get the unknown group for id 0",
+               []() { expect(AbilityGroup::FromId(0)).toEqual(kAbilityGroupUnknown); }),
+            it("should get knowledges for id 3",
+               []() { expect(AbilityGroup::FromId(3)).toEqual(kAbilityGroupKnowledges); }),
+            it("should get skills for id 2", []() { expect(AbilityGroup::FromId(2)).toEqual(kAbilityGroupSkills); }),
+            it("should get talents for id 1", []() { expect(AbilityGroup::FromId(1)).toEqual(kAbilityGroupTalents); }),
+            it("should get the unknown group for id 4",
+               []() { expect(AbilityGroup::FromId(4)).toEqual(kAbilityGroupUnknown); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_static_GetPluralLabels() {
-  string no_errors = "no errors";
-  auto fnToTest = [no_errors]() {
-    vector expected = {kAbilityGroupTalentsPlural, kAbilityGroupSkillsPlural, kAbilityGroupKnowledgesPlural};
-    vector actual = AbilityGroup::GetPluralLabels();
-    ostringstream error_message;
+TestBundle test_AbilityGroup_static_GetPluralLabels() {
+  return describe("SBF::AbilityGroup::GetPluralLabels()", []() {
+    return TestBundle(
+        {
+            it("should get plural labels",
+               []() {
+                 vector expected = {
+                     kAbilityGroupTalentsPlural, kAbilityGroupSkillsPlural, kAbilityGroupKnowledgesPlural};
+                 vector actual = AbilityGroup::GetPluralLabels();
 
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return no_errors;
-  };
-  return execute_suite(make_test_suite("SBF::AbilityGroup::GetPluralLabels()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get plural labels", no_errors, make_tuple()),
-                                       }));
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_static_GetAbilityLabels() {
-  string no_errors = "no errors";
-  auto fnToTest = [no_errors](vector<string> expected, int id) {
-    vector actual = AbilityGroup::GetAbilityLabels(id);
-    ostringstream error_message;
+TestBundle test_AbilityGroup_static_GetAbilityLabels() {
+  return describe("SBF::AbilityGroup::GetAbilityLabels(int)", []() {
+    auto fnToTest = [](vector<string> expected, int id) {
+      vector actual = AbilityGroup::GetAbilityLabels(id);
 
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return no_errors;
-  };
-  return execute_suite(
-      make_test_suite("SBF::AbilityGroup::GetAbilityLabels(int)",
-                      fnToTest,
-                      {
-                          make_test("should get an empty vector for an invalid id that is too small",
-                                    no_errors,
-                                    make_tuple(vector<string>(), 0)),
-                          make_test("should get knowledges", no_errors, make_tuple(kKnowledgeLabels, 3)),
-                          make_test("should get skills", no_errors, make_tuple(kSkillLabels, 2)),
-                          make_test("should get talents", no_errors, make_tuple(kTalentLabels, 1)),
-                          make_test("should get an empty vector for an invalid id that is too big",
-                                    no_errors,
-                                    make_tuple(vector<string>(), 4)),
-                      }));
+      ExpectEqualLists(actual, expected);
+    };
+    return TestBundle(
+        {
+            it("should get an empty vector for an invalid id that is too small",
+               [=]() { fnToTest(vector<string>(), 0); }),
+            it("should get knowledges", [=]() { fnToTest(kKnowledgeLabels, 3); }),
+            it("should get skills", [=]() { fnToTest(kSkillLabels, 2); }),
+            it("should get talents", [=]() { fnToTest(kTalentLabels, 1); }),
+            it("should get an empty vector for an invalid id that is too big",
+               [=]() { fnToTest(vector<string>(), 4); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_static_GetCount() {
-  return execute_suite(make_test_suite("SBF::AbilityGroup::GetCount()",
-                                       AbilityGroup::GetCount,
-                                       {
-                                           make_test("should get 3", 3, make_tuple()),
-                                       }));
+TestBundle test_AbilityGroup_static_GetCount() {
+  return describe("SBF::AbilityGroup::GetCount()", []() {
+    return TestBundle(
+        {
+            it("should get 3", []() { expect(AbilityGroup::GetCount()).toEqual(3); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_AbilityGroup_friend_operator_extract() {
-  return execute_suite(
-      make_test_suite("SBF::AbilityGroup::operator<<",
-                      [](const AbilityGroup& ability) {
-                        ostringstream os;
-                        os << ability;
-                        return os.str();
-                      },
-                      {
-                          make_test<string>("should print talents",
-                                            "AbilityGroup: {id: 1, singular: \"Talent\", plural: \"Talents\"}",
-                                            make_tuple(AbilityGroup::FromId(kAbilityGroupTalentsId))),
-                          make_test<string>("should print skills",
-                                            "AbilityGroup: {id: 2, singular: \"Skill\", plural: \"Skills\"}",
-                                            make_tuple(AbilityGroup::FromId(kAbilityGroupSkillsId))),
-                          make_test<string>("should print knowledges",
-                                            "AbilityGroup: {id: 3, singular: \"Knowledge\", plural: \"Knowledges\"}",
-                                            make_tuple(AbilityGroup::FromId(kAbilityGroupKnowledgesId))),
-                          make_test<string>("should print an unknown ability group",
-                                            "AbilityGroup: {id: 0, singular: \"\", plural: \"\"}",
-                                            make_tuple(AbilityGroup::FromId(0))),
-                      }));
+TestBundle test_AbilityGroup_friend_operator_extract() {
+  return describe("SBF::AbilityGroup::operator<<", []() {
+    auto fnToTest = [](const AbilityGroup& ability) {
+      ostringstream os;
+      os << ability;
+      return os.str();
+    };
+    return TestBundle(
+        {
+            it("should print talents",
+               [=]() {
+                 expect(fnToTest(AbilityGroup::FromId(kAbilityGroupTalentsId)))
+                     .toEqual("AbilityGroup: {id: 1, singular: \"Talent\", plural: \"Talents\"}");
+               }),
+            it("should print skills",
+               [=]() {
+                 expect(fnToTest(AbilityGroup::FromId(kAbilityGroupSkillsId)))
+                     .toEqual("AbilityGroup: {id: 2, singular: \"Skill\", plural: \"Skills\"}");
+               }),
+            it("should print knowledges",
+               [=]() {
+                 expect(fnToTest(AbilityGroup::FromId(kAbilityGroupKnowledgesId)))
+                     .toEqual("AbilityGroup: {id: 3, singular: \"Knowledge\", plural: \"Knowledges\"}");
+               }),
+            it("should print an unknown ability group",
+               [=]() {
+                 expect(fnToTest(AbilityGroup::FromId(0)))
+                     .toEqual("AbilityGroup: {id: 0, singular: \"\", plural: \"\"}");
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_constructor() {
-  auto fnToTest = []() { return Ability(); };
-  return execute_suite(
-      make_test_suite("SBF::Ability::Ability()",
-                      fnToTest,
-                      {
-                          make_test("should construct the default unknown instance", kAbilityUnknown, make_tuple()),
-                      }));
+TestBundle test_Ability_constructor() {
+  return describe("SBF::Ability::Ability()", []() {
+    auto fnToTest = []() { return Ability(); };
+    return TestBundle(
+        {
+            it("should construct the default unknown instance", [=]() { expect(fnToTest()).toEqual(kAbilityUnknown); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_constructor_int_int_string() {
-  Ability invalid_ability;
-  invalid_ability.id(-12);
-  invalid_ability.group_id(74);
-  invalid_ability.label("Custom");
-  auto fnToTest = [](int id, int group_id, const string& label) { return Ability(id, group_id, label); };
-  return execute_suite(make_test_suite(
-      "SBF::Ability::Ability(int, int, string)",
-      fnToTest,
-      {
-          make_test("should construct the unknown ability", kAbilityUnknown, make_tuple(0, 0, "")),
-          make_test("should construct the acting talent",
-                    kTalentActing,
-                    make_tuple(kTalentActing.id(), kTalentActing.group_id(), kTalentActing.label().c_str())),
-          make_test("should construct an invalid ability", invalid_ability, make_tuple(-12, 74, "Custom")),
-      }));
+TestBundle test_Ability_constructor_int_int_string() {
+  return describe("SBF::Ability::Ability(int, int, string)", []() {
+    Ability invalid_ability;
+    invalid_ability.id(-12);
+    invalid_ability.group_id(74);
+    invalid_ability.label("Custom");
+    auto fnToTest = [](int id, int group_id, const string& label) { return Ability(id, group_id, label); };
+    return TestBundle(
+        {
+            it("should construct the unknown ability", [=]() { expect(fnToTest(0, 0, "")).toEqual(kAbilityUnknown); }),
+            it("should construct the acting talent",
+               [=]() {
+                 expect(fnToTest(kTalentActing.id(), kTalentActing.group_id(), kTalentActing.label().c_str()))
+                     .toEqual(kTalentActing);
+               }),
+            it("should construct an invalid ability",
+               [=]() { expect(fnToTest(-12, 74, "Custom")).toEqual(invalid_ability); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_group_id_getter() {
-  auto fnToTest = [](int id) {
-    Ability ability(0, id, "");
-    return ability.group_id();
-  };
-  return execute_suite(make_test_suite("SBF::Ability::group_id()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get 12", 12, make_tuple(12)),
-                                           make_test("should get -1", -1, make_tuple(-1)),
-                                           make_test("should get 2", 2, make_tuple(2)),
-                                       }));
+TestBundle test_Ability_group_id_getter() {
+  return describe("SBF::Ability::group_id()", []() {
+    auto fnToTest = [](int id) {
+      Ability ability(0, id, "");
+      return ability.group_id();
+    };
+    return TestBundle(
+        {
+            it("should get 12", [=]() { expect(fnToTest(12)).toEqual(12); }),
+            it("should get -1", [=]() { expect(fnToTest(-1)).toEqual(-1); }),
+            it("should get 2", [=]() { expect(fnToTest(2)).toEqual(2); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_group_id_setter() {
-  auto fnToTest = [](int id) {
-    Ability ability(-1, -2, "label");
-    ability.group_id(id);
-    return ability.group_id();
-  };
-  return execute_suite(make_test_suite("SBF::Ability::id(int)",
-                                       fnToTest,
-                                       {
-                                           make_test("should set 16", 16, make_tuple(16)),
-                                           make_test("should set -99", -99, make_tuple(-99)),
-                                           make_test("should set 3", 3, make_tuple(3)),
-                                       }));
+TestBundle test_Ability_group_id_setter() {
+  return describe("SBF::Ability::id(int)", []() {
+    auto fnToTest = [](int id) {
+      Ability ability(-1, -2, "label");
+      ability.group_id(id);
+      return ability.group_id();
+    };
+    return TestBundle(
+        {
+            it("should set 16", [=]() { expect(fnToTest(16)).toEqual(16); }),
+            it("should set -99", [=]() { expect(fnToTest(-99)).toEqual(-99); }),
+            it("should set 3", [=]() { expect(fnToTest(3)).toEqual(3); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_id_getter() {
-  auto fnToTest = [](int id) {
-    Ability ability(id, 0, "");
-    return ability.id();
-  };
-  return execute_suite(make_test_suite("SBF::Ability::id()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get 12", 12, make_tuple(12)),
-                                           make_test("should get -1", -1, make_tuple(-1)),
-                                           make_test("should get 2", 2, make_tuple(2)),
-                                       }));
+TestBundle test_Ability_id_getter() {
+  return describe("SBF::Ability::id()", []() {
+    auto fnToTest = [](int id) {
+      Ability ability(id, 0, "");
+      return ability.id();
+    };
+    return TestBundle(
+        {
+            it("should get 12", [=]() { expect(fnToTest(12)).toEqual(12); }),
+            it("should get -1", [=]() { expect(fnToTest(-1)).toEqual(-1); }),
+            it("should get 2", [=]() { expect(fnToTest(2)).toEqual(2); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_id_setter() {
-  auto fnToTest = [](int id) {
-    Ability ability(-1, -2, "label");
-    ability.id(id);
-    return ability.id();
-  };
-  return execute_suite(make_test_suite("SBF::Ability::id(int)",
-                                       fnToTest,
-                                       {
-                                           make_test("should set 16", 16, make_tuple(16)),
-                                           make_test("should set -99", -99, make_tuple(-99)),
-                                           make_test("should set 3", 3, make_tuple(3)),
-                                       }));
+TestBundle test_Ability_id_setter() {
+  return describe("SBF::Ability::id(int)", []() {
+    auto fnToTest = [](int id) {
+      Ability ability(-1, -2, "label");
+      ability.id(id);
+      return ability.id();
+    };
+    return TestBundle(
+        {
+            it("should set 16", [=]() { expect(fnToTest(16)).toEqual(16); }),
+            it("should set -99", [=]() { expect(fnToTest(-99)).toEqual(-99); }),
+            it("should set 3", [=]() { expect(fnToTest(3)).toEqual(3); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_label_getter() {
-  auto fnToTest = [](const string& label) {
-    Ability ability(0, 0, label);
-    return ability.label();
-  };
-  return execute_suite(make_test_suite("SBF::Ability::label()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get Talents", string("Talents"), make_tuple("Talents")),
-                                           make_test("should get birds", string("birds"), make_tuple("birds")),
-                                           make_test("should get an empty string", string(""), make_tuple("")),
-                                       }));
+TestBundle test_Ability_label_getter() {
+  return describe("SBF::Ability::label()", []() {
+    auto fnToTest = [](const string& label) {
+      Ability ability(0, 0, label);
+      return ability.label();
+    };
+    return TestBundle(
+        {
+            it("should get Talents", [=]() { expect(fnToTest("Talents")).toEqual(string("Talents")); }),
+            it("should get birds", [=]() { expect(fnToTest("birds")).toEqual(string("birds")); }),
+            it("should get an empty string", [=]() { expect(fnToTest("")).toEqual(string("")); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_label_setter() {
-  auto fnToTest = [](const string& label) {
-    Ability ability(-1, -2, "label");
-    ability.label(label);
-    return ability.label();
-  };
-  return execute_suite(make_test_suite("SBF::Ability::label(string)",
-                                       fnToTest,
-                                       {
-                                           make_test("should set Acting", string("Acting"), make_tuple("Acting")),
-                                           make_test("should set birds", string("birds"), make_tuple("birds")),
-                                           make_test("should set an empty string", string(), make_tuple("")),
-                                       }));
+TestBundle test_Ability_label_setter() {
+  return describe("SBF::Ability::label(string)", []() {
+    auto fnToTest = [](const string& label) {
+      Ability ability(-1, -2, "label");
+      ability.label(label);
+      return ability.label();
+    };
+    return TestBundle(
+        {
+            it("should set Acting", [=]() { expect(fnToTest("Acting")).toEqual(string("Acting")); }),
+            it("should set birds", [=]() { expect(fnToTest("birds")).toEqual(string("birds")); }),
+            it("should set an empty string", [=]() { expect(fnToTest("")).toEqual(string()); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_operator_equal_to() {
-  Ability security = Ability::FromIds(kSkillSecurityId, kAbilityGroupSkillsId);
-  Ability acting = Ability::FromIds(kTalentActingId, kAbilityGroupTalentsId);
-  return execute_suite(make_test_suite(
-      "SBF::Ability::operator==",
-      [](const Ability& left, const Ability& right) { return left == right; },
-      vector({
-          make_test("should return true when comparing an ability to itself", true, make_tuple(acting, acting)),
-          make_test("should return true when comparing two different instances created with the same values",
-                    true,
-                    make_tuple(security, Ability({security.id(), security.group_id(), security.label()}))),
-          make_test("should return false when comparing two different ability gropus",
-                    false,
-                    make_tuple(Ability::FromIds(kKnowledgeComputerId, kAbilityGroupKnowledgesId),
-                               Ability::FromIds(kKnowledgeScienceId, kAbilityGroupKnowledgesId))),
-      })));
+TestBundle test_Ability_operator_equal_to() {
+  return describe("SBF::Ability::operator==", []() {
+    Ability security = Ability::FromIds(kSkillSecurityId, kAbilityGroupSkillsId);
+    Ability acting = Ability::FromIds(kTalentActingId, kAbilityGroupTalentsId);
+
+    auto fnToTest = [](const Ability& left, const Ability& right) { return left == right; };
+    return TestBundle(
+        {
+            it("should return true when comparing an ability to itself",
+               [=]() { expect(fnToTest(acting, acting)).toEqual(true); }),
+            it("should return true when comparing two different instances created with the same values",
+               [=]() {
+                 expect(fnToTest(security, Ability({security.id(), security.group_id(), security.label()})))
+                     .toEqual(true);
+               }),
+            it("should return false when comparing two different ability gropus",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(kKnowledgeComputerId, kAbilityGroupKnowledgesId),
+                                 Ability::FromIds(kKnowledgeScienceId, kAbilityGroupKnowledgesId)))
+                     .toEqual(false);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_operator_not_equal_to() {
-  Ability security = Ability::FromIds(kSkillSecurityId, kAbilityGroupSkillsId);
-  Ability acting = Ability::FromIds(kTalentActingId, kAbilityGroupTalentsId);
-  return execute_suite(make_test_suite(
-      "SBF::Ability::operator!=",
-      [](const Ability& left, const Ability& right) { return left != right; },
-      vector({
-          make_test("should return fale when comparing an ability to itself", false, make_tuple(acting, acting)),
-          make_test("should return false when comparing two different instances created with the same values",
-                    false,
-                    make_tuple(security, Ability({security.id(), security.group_id(), security.label()}))),
-          make_test("should return true when comparing two different ability gropus",
-                    true,
-                    make_tuple(Ability::FromIds(kKnowledgeComputerId, kAbilityGroupKnowledgesId),
-                               Ability::FromIds(kKnowledgeScienceId, kAbilityGroupKnowledgesId))),
-      })));
+TestBundle test_Ability_operator_not_equal_to() {
+  return describe("SBF::Ability::operator!=", []() {
+    Ability security = Ability::FromIds(kSkillSecurityId, kAbilityGroupSkillsId);
+    Ability acting = Ability::FromIds(kTalentActingId, kAbilityGroupTalentsId);
+
+    auto fnToTest = [](const Ability& left, const Ability& right) { return left != right; };
+    return TestBundle(
+        {
+            it("should return fale when comparing an ability to itself",
+               [=]() { expect(fnToTest(acting, acting)).toEqual(false); }),
+            it("should return false when comparing two different instances created with the same values",
+               [=]() {
+                 expect(fnToTest(security, Ability({security.id(), security.group_id(), security.label()})))
+                     .toEqual(false);
+               }),
+            it("should return true when comparing two different ability gropus",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(kKnowledgeComputerId, kAbilityGroupKnowledgesId),
+                                 Ability::FromIds(kKnowledgeScienceId, kAbilityGroupKnowledgesId)))
+                     .toEqual(true);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_FromIds() {
-  return execute_suite(make_test_suite(
-      "SBF::Ability::FromIds(int, int)",
-      Ability::FromIds,
-      {
-          make_test("should get knowledge bureaucracy",
-                    kKnowledgeBureaucracy,
-                    make_tuple(kKnowledgeBureaucracyId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge computer",
-                    kKnowledgeComputer,
-                    make_tuple(kKnowledgeComputerId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge finance",
-                    kKnowledgeFinance,
-                    make_tuple(kKnowledgeFinanceId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge investigation",
-                    kKnowledgeInvestigation,
-                    make_tuple(kKnowledgeInvestigationId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge law", kKnowledgeLaw, make_tuple(kKnowledgeLawId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge linguistics",
-                    kKnowledgeLinguistics,
-                    make_tuple(kKnowledgeLinguisticsId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge medicine",
-                    kKnowledgeMedicine,
-                    make_tuple(kKnowledgeMedicineId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge occult",
-                    kKnowledgeOccult,
-                    make_tuple(kKnowledgeOccultId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge politics",
-                    kKnowledgePolitics,
-                    make_tuple(kKnowledgePoliticsId, kAbilityGroupKnowledgesId)),
-          make_test("should get knowledge science",
-                    kKnowledgeScience,
-                    make_tuple(kKnowledgeScienceId, kAbilityGroupKnowledgesId)),
-          make_test(
-              "should get skill animalKen", kSkillAnimalKen, make_tuple(kSkillAnimalKenId, kAbilityGroupSkillsId)),
-          make_test("should get skill drive", kSkillDrive, make_tuple(kSkillDriveId, kAbilityGroupSkillsId)),
-          make_test(
-              "should get skill etiquette", kSkillEtiquette, make_tuple(kSkillEtiquetteId, kAbilityGroupSkillsId)),
-          make_test("should get skill firearms", kSkillFirearms, make_tuple(kSkillFirearmsId, kAbilityGroupSkillsId)),
-          make_test("should get skill melee", kSkillMelee, make_tuple(kSkillMeleeId, kAbilityGroupSkillsId)),
-          make_test("should get skill music", kSkillMusic, make_tuple(kSkillMusicId, kAbilityGroupSkillsId)),
-          make_test("should get skill repair", kSkillRepair, make_tuple(kSkillRepairId, kAbilityGroupSkillsId)),
-          make_test("should get skill security", kSkillSecurity, make_tuple(kSkillSecurityId, kAbilityGroupSkillsId)),
-          make_test("should get skill stealth", kSkillStealth, make_tuple(kSkillStealthId, kAbilityGroupSkillsId)),
-          make_test("should get skill survival", kSkillSurvival, make_tuple(kSkillSurvivalId, kAbilityGroupSkillsId)),
-          make_test("should get talent acting", kTalentActing, make_tuple(kTalentActingId, kAbilityGroupTalentsId)),
-          make_test(
-              "should get talent alertness", kTalentAlertness, make_tuple(kTalentAlertnessId, kAbilityGroupTalentsId)),
-          make_test(
-              "should get talent athletics", kTalentAthletics, make_tuple(kTalentAthleticsId, kAbilityGroupTalentsId)),
-          make_test("should get talent brawl", kTalentBrawl, make_tuple(kTalentBrawlId, kAbilityGroupTalentsId)),
-          make_test("should get talent dodge", kTalentDodge, make_tuple(kTalentDodgeId, kAbilityGroupTalentsId)),
-          make_test("should get talent empathy", kTalentEmpathy, make_tuple(kTalentEmpathyId, kAbilityGroupTalentsId)),
-          make_test("should get talent intimidation",
-                    kTalentIntimidation,
-                    make_tuple(kTalentIntimidationId, kAbilityGroupTalentsId)),
-          make_test("should get talent leadership",
-                    kTalentLeadership,
-                    make_tuple(kTalentLeadershipId, kAbilityGroupTalentsId)),
-          make_test("should get talent streetwise",
-                    kTalentStreetwise,
-                    make_tuple(kTalentStreetwiseId, kAbilityGroupTalentsId)),
-          make_test("should get talent subterfuge",
-                    kTalentSubterfuge,
-                    make_tuple(kTalentSubterfugeId, kAbilityGroupTalentsId)),
-          make_test("should get unknown for an invalid id too small", kAbilityUnknown, make_tuple(0, 1)),
-          make_test("should get unknown for an invalid id too large", kAbilityUnknown, make_tuple(11, 1)),
-          make_test("should get unknown for an invalid group_id too small", kAbilityUnknown, make_tuple(1, 0)),
-          make_test("should get unknown for an invalid group_id too large", kAbilityUnknown, make_tuple(1, 4)),
-          make_test("should get unknown for an invalid id and group_id", kAbilityUnknown, make_tuple(-1, -1)),
-      }));
+TestBundle test_Ability_static_FromIds() {
+  return describe("SBF::Ability::FromIds(int, int)", []() {
+    return TestBundle(
+        {
+            it("should get knowledge bureaucracy",
+               []() {
+                 expect(Ability::FromIds(kKnowledgeBureaucracyId, kAbilityGroupKnowledgesId))
+                     .toEqual(kKnowledgeBureaucracy);
+               }),
+            it("should get knowledge computer",
+               []() {
+                 expect(Ability::FromIds(kKnowledgeComputerId, kAbilityGroupKnowledgesId)).toEqual(kKnowledgeComputer);
+               }),
+            it("should get knowledge finance",
+               []() {
+                 expect(Ability::FromIds(kKnowledgeFinanceId, kAbilityGroupKnowledgesId)).toEqual(kKnowledgeFinance);
+               }),
+            it("should get knowledge investigation",
+               []() {
+                 expect(Ability::FromIds(kKnowledgeInvestigationId, kAbilityGroupKnowledgesId))
+                     .toEqual(kKnowledgeInvestigation);
+               }),
+            it("should get knowledge law",
+               []() { expect(Ability::FromIds(kKnowledgeLawId, kAbilityGroupKnowledgesId)).toEqual(kKnowledgeLaw); }),
+            it("should get knowledge linguistics",
+               []() {
+                 expect(Ability::FromIds(kKnowledgeLinguisticsId, kAbilityGroupKnowledgesId))
+                     .toEqual(kKnowledgeLinguistics);
+               }),
+            it("should get knowledge medicine",
+               []() {
+                 expect(Ability::FromIds(kKnowledgeMedicineId, kAbilityGroupKnowledgesId)).toEqual(kKnowledgeMedicine);
+               }),
+            it("should get knowledge occult",
+               []() {
+                 expect(Ability::FromIds(kKnowledgeOccultId, kAbilityGroupKnowledgesId)).toEqual(kKnowledgeOccult);
+               }),
+            it("should get knowledge politics",
+               []() {
+                 expect(Ability::FromIds(kKnowledgePoliticsId, kAbilityGroupKnowledgesId)).toEqual(kKnowledgePolitics);
+               }),
+            it("should get knowledge science",
+               []() {
+                 expect(Ability::FromIds(kKnowledgeScienceId, kAbilityGroupKnowledgesId)).toEqual(kKnowledgeScience);
+               }),
+            it("should get skill animalKen",
+               []() { expect(Ability::FromIds(kSkillAnimalKenId, kAbilityGroupSkillsId)).toEqual(kSkillAnimalKen); }),
+            it("should get skill drive",
+               []() { expect(Ability::FromIds(kSkillDriveId, kAbilityGroupSkillsId)).toEqual(kSkillDrive); }),
+            it("should get skill etiquette",
+               []() { expect(Ability::FromIds(kSkillEtiquetteId, kAbilityGroupSkillsId)).toEqual(kSkillEtiquette); }),
+            it("should get skill firearms",
+               []() { expect(Ability::FromIds(kSkillFirearmsId, kAbilityGroupSkillsId)).toEqual(kSkillFirearms); }),
+            it("should get skill melee",
+               []() { expect(Ability::FromIds(kSkillMeleeId, kAbilityGroupSkillsId)).toEqual(kSkillMelee); }),
+            it("should get skill music",
+               []() { expect(Ability::FromIds(kSkillMusicId, kAbilityGroupSkillsId)).toEqual(kSkillMusic); }),
+            it("should get skill repair",
+               []() { expect(Ability::FromIds(kSkillRepairId, kAbilityGroupSkillsId)).toEqual(kSkillRepair); }),
+            it("should get skill security",
+               []() { expect(Ability::FromIds(kSkillSecurityId, kAbilityGroupSkillsId)).toEqual(kSkillSecurity); }),
+            it("should get skill stealth",
+               []() { expect(Ability::FromIds(kSkillStealthId, kAbilityGroupSkillsId)).toEqual(kSkillStealth); }),
+            it("should get skill survival",
+               []() { expect(Ability::FromIds(kSkillSurvivalId, kAbilityGroupSkillsId)).toEqual(kSkillSurvival); }),
+            it("should get talent acting",
+               []() { expect(Ability::FromIds(kTalentActingId, kAbilityGroupTalentsId)).toEqual(kTalentActing); }),
+            it("should get talent alertness",
+               []() {
+                 expect(Ability::FromIds(kTalentAlertnessId, kAbilityGroupTalentsId)).toEqual(kTalentAlertness);
+               }),
+            it("should get talent athletics",
+               []() {
+                 expect(Ability::FromIds(kTalentAthleticsId, kAbilityGroupTalentsId)).toEqual(kTalentAthletics);
+               }),
+            it("should get talent brawl",
+               []() { expect(Ability::FromIds(kTalentBrawlId, kAbilityGroupTalentsId)).toEqual(kTalentBrawl); }),
+            it("should get talent dodge",
+               []() { expect(Ability::FromIds(kTalentDodgeId, kAbilityGroupTalentsId)).toEqual(kTalentDodge); }),
+            it("should get talent empathy",
+               []() { expect(Ability::FromIds(kTalentEmpathyId, kAbilityGroupTalentsId)).toEqual(kTalentEmpathy); }),
+            it("should get talent intimidation",
+               []() {
+                 expect(Ability::FromIds(kTalentIntimidationId, kAbilityGroupTalentsId)).toEqual(kTalentIntimidation);
+               }),
+            it("should get talent leadership",
+               []() {
+                 expect(Ability::FromIds(kTalentLeadershipId, kAbilityGroupTalentsId)).toEqual(kTalentLeadership);
+               }),
+            it("should get talent streetwise",
+               []() {
+                 expect(Ability::FromIds(kTalentStreetwiseId, kAbilityGroupTalentsId)).toEqual(kTalentStreetwise);
+               }),
+            it("should get talent subterfuge",
+               []() {
+                 expect(Ability::FromIds(kTalentSubterfugeId, kAbilityGroupTalentsId)).toEqual(kTalentSubterfuge);
+               }),
+            it("should get unknown for an invalid id too small",
+               []() { expect(Ability::FromIds(0, 1)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid id too large",
+               []() { expect(Ability::FromIds(11, 1)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid group_id too small",
+               []() { expect(Ability::FromIds(1, 0)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid group_id too large",
+               []() { expect(Ability::FromIds(1, 4)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid id and group_id",
+               []() { expect(Ability::FromIds(-1, -1)).toEqual(kAbilityUnknown); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_FromKnowledgeId() {
-  return execute_suite(make_test_suite(
-      "SBF::Ability::FromKnowledgeId(int)",
-      Ability::FromKnowledgeId,
-      {
-          make_test("should bureaucracy", kKnowledgeBureaucracy, make_tuple(kKnowledgeBureaucracyId)),
-          make_test("should computer", kKnowledgeComputer, make_tuple(kKnowledgeComputerId)),
-          make_test("should finance", kKnowledgeFinance, make_tuple(kKnowledgeFinanceId)),
-          make_test("should investigation", kKnowledgeInvestigation, make_tuple(kKnowledgeInvestigationId)),
-          make_test("should law", kKnowledgeLaw, make_tuple(kKnowledgeLawId)),
-          make_test("should linguistics", kKnowledgeLinguistics, make_tuple(kKnowledgeLinguisticsId)),
-          make_test("should medicine", kKnowledgeMedicine, make_tuple(kKnowledgeMedicineId)),
-          make_test("should occult", kKnowledgeOccult, make_tuple(kKnowledgeOccultId)),
-          make_test("should politics", kKnowledgePolitics, make_tuple(kKnowledgePoliticsId)),
-          make_test("should science", kKnowledgeScience, make_tuple(kKnowledgeScienceId)),
-          make_test("should get unknown for an invalid id too small", kAbilityUnknown, make_tuple(0)),
-          make_test("should get unknown for an invalid negative id", kAbilityUnknown, make_tuple(-2)),
-          make_test("should get unknown for an invalid id too large", kAbilityUnknown, make_tuple(11)),
-      }));
+TestBundle test_Ability_static_FromKnowledgeId() {
+  return describe("SBF::Ability::FromKnowledgeId(int)", []() {
+    return TestBundle(
+        {
+            it("should bureaucracy",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgeBureaucracyId)).toEqual(kKnowledgeBureaucracy); }),
+            it("should computer",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgeComputerId)).toEqual(kKnowledgeComputer); }),
+            it("should finance",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgeFinanceId)).toEqual(kKnowledgeFinance); }),
+            it("should investigation",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgeInvestigationId)).toEqual(kKnowledgeInvestigation); }),
+            it("should law", []() { expect(Ability::FromKnowledgeId(kKnowledgeLawId)).toEqual(kKnowledgeLaw); }),
+            it("should linguistics",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgeLinguisticsId)).toEqual(kKnowledgeLinguistics); }),
+            it("should medicine",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgeMedicineId)).toEqual(kKnowledgeMedicine); }),
+            it("should occult",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgeOccultId)).toEqual(kKnowledgeOccult); }),
+            it("should politics",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgePoliticsId)).toEqual(kKnowledgePolitics); }),
+            it("should science",
+               []() { expect(Ability::FromKnowledgeId(kKnowledgeScienceId)).toEqual(kKnowledgeScience); }),
+            it("should get unknown for an invalid id too small",
+               []() { expect(Ability::FromKnowledgeId(0)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid negative id",
+               []() { expect(Ability::FromKnowledgeId(-2)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid id too large",
+               []() { expect(Ability::FromKnowledgeId(11)).toEqual(kAbilityUnknown); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_FromSkillId() {
-  return execute_suite(
-      make_test_suite("SBF::Ability::FromSkillId(int)",
-                      Ability::FromSkillId,
-                      {
-                          make_test("should animalKen", kSkillAnimalKen, make_tuple(kSkillAnimalKenId)),
-                          make_test("should drive", kSkillDrive, make_tuple(kSkillDriveId)),
-                          make_test("should etiquette", kSkillEtiquette, make_tuple(kSkillEtiquetteId)),
-                          make_test("should firearms", kSkillFirearms, make_tuple(kSkillFirearmsId)),
-                          make_test("should melee", kSkillMelee, make_tuple(kSkillMeleeId)),
-                          make_test("should music", kSkillMusic, make_tuple(kSkillMusicId)),
-                          make_test("should repair", kSkillRepair, make_tuple(kSkillRepairId)),
-                          make_test("should security", kSkillSecurity, make_tuple(kSkillSecurityId)),
-                          make_test("should stealth", kSkillStealth, make_tuple(kSkillStealthId)),
-                          make_test("should survival", kSkillSurvival, make_tuple(kSkillSurvivalId)),
-                          make_test("should get unknown for an invalid id too small", kAbilityUnknown, make_tuple(0)),
-                          make_test("should get unknown for an invalid negative id", kAbilityUnknown, make_tuple(-2)),
-                          make_test("should get unknown for an invalid id too large", kAbilityUnknown, make_tuple(11)),
-                      }));
+TestBundle test_Ability_static_FromSkillId() {
+  return describe("SBF::Ability::FromSkillId(int)", []() {
+    return TestBundle(
+        {
+            it("should animalKen", []() { expect(Ability::FromSkillId(kSkillAnimalKenId)).toEqual(kSkillAnimalKen); }),
+            it("should drive", []() { expect(Ability::FromSkillId(kSkillDriveId)).toEqual(kSkillDrive); }),
+            it("should etiquette", []() { expect(Ability::FromSkillId(kSkillEtiquetteId)).toEqual(kSkillEtiquette); }),
+            it("should firearms", []() { expect(Ability::FromSkillId(kSkillFirearmsId)).toEqual(kSkillFirearms); }),
+            it("should melee", []() { expect(Ability::FromSkillId(kSkillMeleeId)).toEqual(kSkillMelee); }),
+            it("should music", []() { expect(Ability::FromSkillId(kSkillMusicId)).toEqual(kSkillMusic); }),
+            it("should repair", []() { expect(Ability::FromSkillId(kSkillRepairId)).toEqual(kSkillRepair); }),
+            it("should security", []() { expect(Ability::FromSkillId(kSkillSecurityId)).toEqual(kSkillSecurity); }),
+            it("should stealth", []() { expect(Ability::FromSkillId(kSkillStealthId)).toEqual(kSkillStealth); }),
+            it("should survival", []() { expect(Ability::FromSkillId(kSkillSurvivalId)).toEqual(kSkillSurvival); }),
+            it("should get unknown for an invalid id too small",
+               []() { expect(Ability::FromSkillId(0)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid negative id",
+               []() { expect(Ability::FromSkillId(-2)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid id too large",
+               []() { expect(Ability::FromSkillId(11)).toEqual(kAbilityUnknown); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_FromTalentId() {
-  return execute_suite(
-      make_test_suite("SBF::Ability::FromTalentId(int)",
-                      Ability::FromTalentId,
-                      {
-                          make_test("should acting", kTalentActing, make_tuple(kTalentActingId)),
-                          make_test("should alertness", kTalentAlertness, make_tuple(kTalentAlertnessId)),
-                          make_test("should athletics", kTalentAthletics, make_tuple(kTalentAthleticsId)),
-                          make_test("should brawl", kTalentBrawl, make_tuple(kTalentBrawlId)),
-                          make_test("should dodge", kTalentDodge, make_tuple(kTalentDodgeId)),
-                          make_test("should empathy", kTalentEmpathy, make_tuple(kTalentEmpathyId)),
-                          make_test("should intimidation", kTalentIntimidation, make_tuple(kTalentIntimidationId)),
-                          make_test("should leadership", kTalentLeadership, make_tuple(kTalentLeadershipId)),
-                          make_test("should streetwise", kTalentStreetwise, make_tuple(kTalentStreetwiseId)),
-                          make_test("should subterfuge", kTalentSubterfuge, make_tuple(kTalentSubterfugeId)),
-                          make_test("should get unknown for an invalid id too small", kAbilityUnknown, make_tuple(0)),
-                          make_test("should get unknown for an invalid negative id", kAbilityUnknown, make_tuple(-2)),
-                          make_test("should get unknown for an invalid id too large", kAbilityUnknown, make_tuple(11)),
-                      }));
+TestBundle test_Ability_static_FromTalentId() {
+  return describe("SBF::Ability::FromTalentId(int)", []() {
+    return TestBundle(
+        {
+            it("should acting", []() { expect(Ability::FromTalentId(kTalentActingId)).toEqual(kTalentActing); }),
+            it("should alertness",
+               []() { expect(Ability::FromTalentId(kTalentAlertnessId)).toEqual(kTalentAlertness); }),
+            it("should athletics",
+               []() { expect(Ability::FromTalentId(kTalentAthleticsId)).toEqual(kTalentAthletics); }),
+            it("should brawl", []() { expect(Ability::FromTalentId(kTalentBrawlId)).toEqual(kTalentBrawl); }),
+            it("should dodge", []() { expect(Ability::FromTalentId(kTalentDodgeId)).toEqual(kTalentDodge); }),
+            it("should empathy", []() { expect(Ability::FromTalentId(kTalentEmpathyId)).toEqual(kTalentEmpathy); }),
+            it("should intimidation",
+               []() { expect(Ability::FromTalentId(kTalentIntimidationId)).toEqual(kTalentIntimidation); }),
+            it("should leadership",
+               []() { expect(Ability::FromTalentId(kTalentLeadershipId)).toEqual(kTalentLeadership); }),
+            it("should streetwise",
+               []() { expect(Ability::FromTalentId(kTalentStreetwiseId)).toEqual(kTalentStreetwise); }),
+            it("should subterfuge",
+               []() { expect(Ability::FromTalentId(kTalentSubterfugeId)).toEqual(kTalentSubterfuge); }),
+            it("should get unknown for an invalid id too small",
+               []() { expect(Ability::FromTalentId(0)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid negative id",
+               []() { expect(Ability::FromTalentId(-2)).toEqual(kAbilityUnknown); }),
+            it("should get unknown for an invalid id too large",
+               []() { expect(Ability::FromTalentId(11)).toEqual(kAbilityUnknown); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetCount() {
-  return execute_suite(
-      make_test_suite("SBF::Ability::GetCount(int)",
-                      Ability::GetCount,
-                      {
-                          make_test("should get 10 knowledges", 10, make_tuple(kAbilityGroupKnowledgesId)),
-                          make_test("should get 10 skills", 10, make_tuple(kAbilityGroupSkillsId)),
-                          make_test("should get 10 talents", 10, make_tuple(kAbilityGroupTalentsId)),
-                          make_test("should get 0 for an invalid id too small", 0, make_tuple(0)),
-                          make_test("should get 0 for an invalid id too large", 0, make_tuple(4)),
-                      }));
+TestBundle test_Ability_static_GetCount() {
+  return describe("SBF::Ability::GetCount(int)", []() {
+    return TestBundle(
+        {
+            it("should get 10 knowledges", []() { expect(Ability::GetCount(kAbilityGroupKnowledgesId)).toEqual(10); }),
+            it("should get 10 skills", []() { expect(Ability::GetCount(kAbilityGroupSkillsId)).toEqual(10); }),
+            it("should get 10 talents", []() { expect(Ability::GetCount(kAbilityGroupTalentsId)).toEqual(10); }),
+            it("should get 0 for an invalid id too small", []() { expect(Ability::GetCount(0)).toEqual(0); }),
+            it("should get 0 for an invalid id too large", []() { expect(Ability::GetCount(4)).toEqual(0); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetKnowledgeLabel() {
-  return execute_suite(make_test_suite(
-      "SBF::Ability::GetKnowledgeLabel(int)",
-      Ability::GetKnowledgeLabel,
-      {
-          make_test("should get \"Bureaucracy\" for kKnowledgeBureaucracyId",
-                    kKnowledgeBureaucracyLabel,
-                    make_tuple(kKnowledgeBureaucracyId)),
-          make_test("should get \"Computer\" for kKnowledgeComputerId",
-                    kKnowledgeComputerLabel,
-                    make_tuple(kKnowledgeComputerId)),
-          make_test("should get \"Finance\" for kKnowledgeFinanceId",
-                    kKnowledgeFinanceLabel,
-                    make_tuple(kKnowledgeFinanceId)),
-          make_test("should get \"Investigation\" for kKnowledgeInvestigationId",
-                    kKnowledgeInvestigationLabel,
-                    make_tuple(kKnowledgeInvestigationId)),
-          make_test("should get \"Law\" for kKnowledgeLawId", kKnowledgeLawLabel, make_tuple(kKnowledgeLawId)),
-          make_test("should get \"Linguistics\" for kKnowledgeLinguisticsId",
-                    kKnowledgeLinguisticsLabel,
-                    make_tuple(kKnowledgeLinguisticsId)),
-          make_test("should get \"Medicine\" for kKnowledgeMedicineId",
-                    kKnowledgeMedicineLabel,
-                    make_tuple(kKnowledgeMedicineId)),
-          make_test(
-              "should get \"Occult\" for kKnowledgeOccultId", kKnowledgeOccultLabel, make_tuple(kKnowledgeOccultId)),
-          make_test("should get \"Politics\" for kKnowledgePoliticsId",
-                    kKnowledgePoliticsLabel,
-                    make_tuple(kKnowledgePoliticsId)),
-          make_test("should get \"Science\" for kKnowledgeScienceId",
-                    kKnowledgeScienceLabel,
-                    make_tuple(kKnowledgeScienceId)),
-          make_test("should get an empty string for an invalid id too small", string(), make_tuple(0)),
-          make_test("should get an empty string for an invalid id too large", string(), make_tuple(11)),
-      }));
+TestBundle test_Ability_static_GetKnowledgeLabel() {
+  return describe("SBF::Ability::GetKnowledgeLabel(int)", []() {
+    return TestBundle(
+        {
+            it("should get \"Bureaucracy\" for kKnowledgeBureaucracyId",
+               []() {
+                 expect(Ability::GetKnowledgeLabel(kKnowledgeBureaucracyId)).toEqual(kKnowledgeBureaucracyLabel);
+               }),
+            it("should get \"Computer\" for kKnowledgeComputerId",
+               []() { expect(Ability::GetKnowledgeLabel(kKnowledgeComputerId)).toEqual(kKnowledgeComputerLabel); }),
+            it("should get \"Finance\" for kKnowledgeFinanceId",
+               []() { expect(Ability::GetKnowledgeLabel(kKnowledgeFinanceId)).toEqual(kKnowledgeFinanceLabel); }),
+            it("should get \"Investigation\" for kKnowledgeInvestigationId",
+               []() {
+                 expect(Ability::GetKnowledgeLabel(kKnowledgeInvestigationId)).toEqual(kKnowledgeInvestigationLabel);
+               }),
+            it("should get \"Law\" for kKnowledgeLawId",
+               []() { expect(Ability::GetKnowledgeLabel(kKnowledgeLawId)).toEqual(kKnowledgeLawLabel); }),
+            it("should get \"Linguistics\" for kKnowledgeLinguisticsId",
+               []() {
+                 expect(Ability::GetKnowledgeLabel(kKnowledgeLinguisticsId)).toEqual(kKnowledgeLinguisticsLabel);
+               }),
+            it("should get \"Medicine\" for kKnowledgeMedicineId",
+               []() { expect(Ability::GetKnowledgeLabel(kKnowledgeMedicineId)).toEqual(kKnowledgeMedicineLabel); }),
+            it("should get \"Occult\" for kKnowledgeOccultId",
+               []() { expect(Ability::GetKnowledgeLabel(kKnowledgeOccultId)).toEqual(kKnowledgeOccultLabel); }),
+            it("should get \"Politics\" for kKnowledgePoliticsId",
+               []() { expect(Ability::GetKnowledgeLabel(kKnowledgePoliticsId)).toEqual(kKnowledgePoliticsLabel); }),
+            it("should get \"Science\" for kKnowledgeScienceId",
+               []() { expect(Ability::GetKnowledgeLabel(kKnowledgeScienceId)).toEqual(kKnowledgeScienceLabel); }),
+            it("should get an empty string for an invalid id too small",
+               []() { expect(Ability::GetKnowledgeLabel(0)).toEqual(string()); }),
+            it("should get an empty string for an invalid id too large",
+               []() { expect(Ability::GetKnowledgeLabel(11)).toEqual(string()); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetKnowledgeLabels() {
-  string no_errors = "no errors";
-  auto fnToTest = [no_errors]() {
-    ostringstream error_message;
-    vector expected = kKnowledgeLabels;
-    vector actual = Ability::GetKnowledgeLabels();
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return no_errors;
-  };
-  return execute_suite(make_test_suite("SBF::Ability::GetKnowledgeLabels()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get knowledge labels", no_errors, make_tuple()),
-                                       }));
+TestBundle test_Ability_static_GetKnowledgeLabels() {
+  return describe("SBF::Ability::GetKnowledgeLabels()", []() {
+    return TestBundle(
+        {
+            it("should get knowledge labels",
+               []() {
+                 vector expected = kKnowledgeLabels;
+                 vector actual = Ability::GetKnowledgeLabels();
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetKnowledgesCount() {
-  return execute_suite(make_test_suite("SBF::Ability::GetKnowledgesCount()",
-                                       Ability::GetKnowledgesCount,
-                                       {
-                                           make_test("should get 10 knowledges", 10, make_tuple()),
-                                       }));
+TestBundle test_Ability_static_GetKnowledgesCount() {
+  return describe("SBF::Ability::GetKnowledgesCount()", []() {
+    return TestBundle(
+        {
+            it("should get 10 knowledges", []() { expect(Ability::GetKnowledgesCount()).toEqual(10); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetSkillLabel() {
-  return execute_suite(make_test_suite(
-      "SBF::Ability::GetSkillLabel(int)",
-      Ability::GetSkillLabel,
-      {
-          make_test(
-              "should get \"Animal Ken\" for kSkillAnimalKenId", kSkillAnimalKenLabel, make_tuple(kSkillAnimalKenId)),
-          make_test("should get \"Drive\" for kSkillDriveId", kSkillDriveLabel, make_tuple(kSkillDriveId)),
-          make_test(
-              "should get \"Etiquette\" for kSkillEtiquetteId", kSkillEtiquetteLabel, make_tuple(kSkillEtiquetteId)),
-          make_test("should get \"Firearms\" for kSkillFirearmsId", kSkillFirearmsLabel, make_tuple(kSkillFirearmsId)),
-          make_test("should get \"Melee\" for kSkillMeleeId", kSkillMeleeLabel, make_tuple(kSkillMeleeId)),
-          make_test("should get \"Music\" for kSkillMusicId", kSkillMusicLabel, make_tuple(kSkillMusicId)),
-          make_test("should get \"Repair\" for kSkillRepairId", kSkillRepairLabel, make_tuple(kSkillRepairId)),
-          make_test("should get \"Security\" for kSkillSecurityId", kSkillSecurityLabel, make_tuple(kSkillSecurityId)),
-          make_test("should get \"Stealth\" for kSkillStealthId", kSkillStealthLabel, make_tuple(kSkillStealthId)),
-          make_test("should get \"Survival\" for kSkillSurvivalId", kSkillSurvivalLabel, make_tuple(kSkillSurvivalId)),
-          make_test("should get an empty string for an invalid id too small", string(), make_tuple(0)),
-          make_test("should get an empty string for an invalid id too large", string(), make_tuple(11)),
-      }));
+TestBundle test_Ability_static_GetSkillLabel() {
+  return describe("SBF::Ability::GetSkillLabel(int)", []() {
+    return TestBundle(
+        {
+            it("should get \"Animal Ken\" for kSkillAnimalKenId",
+               []() { expect(Ability::GetSkillLabel(kSkillAnimalKenId)).toEqual(kSkillAnimalKenLabel); }),
+            it("should get \"Drive\" for kSkillDriveId",
+               []() { expect(Ability::GetSkillLabel(kSkillDriveId)).toEqual(kSkillDriveLabel); }),
+            it("should get \"Etiquette\" for kSkillEtiquetteId",
+               []() { expect(Ability::GetSkillLabel(kSkillEtiquetteId)).toEqual(kSkillEtiquetteLabel); }),
+            it("should get \"Firearms\" for kSkillFirearmsId",
+               []() { expect(Ability::GetSkillLabel(kSkillFirearmsId)).toEqual(kSkillFirearmsLabel); }),
+            it("should get \"Melee\" for kSkillMeleeId",
+               []() { expect(Ability::GetSkillLabel(kSkillMeleeId)).toEqual(kSkillMeleeLabel); }),
+            it("should get \"Music\" for kSkillMusicId",
+               []() { expect(Ability::GetSkillLabel(kSkillMusicId)).toEqual(kSkillMusicLabel); }),
+            it("should get \"Repair\" for kSkillRepairId",
+               []() { expect(Ability::GetSkillLabel(kSkillRepairId)).toEqual(kSkillRepairLabel); }),
+            it("should get \"Security\" for kSkillSecurityId",
+               []() { expect(Ability::GetSkillLabel(kSkillSecurityId)).toEqual(kSkillSecurityLabel); }),
+            it("should get \"Stealth\" for kSkillStealthId",
+               []() { expect(Ability::GetSkillLabel(kSkillStealthId)).toEqual(kSkillStealthLabel); }),
+            it("should get \"Survival\" for kSkillSurvivalId",
+               []() { expect(Ability::GetSkillLabel(kSkillSurvivalId)).toEqual(kSkillSurvivalLabel); }),
+            it("should get an empty string for an invalid id too small",
+               []() { expect(Ability::GetSkillLabel(0)).toEqual(string()); }),
+            it("should get an empty string for an invalid id too large",
+               []() { expect(Ability::GetSkillLabel(11)).toEqual(string()); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetSkillLabels() {
-  string no_errors = "no errors";
-  auto fnToTest = [no_errors]() {
-    ostringstream error_message;
-    vector expected = kSkillLabels;
-    vector actual = Ability::GetSkillLabels();
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return no_errors;
-  };
-  return execute_suite(make_test_suite("SBF::Abliity::GetSkillLabels()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get skill labels", no_errors, make_tuple()),
-                                       }));
+TestBundle test_Ability_static_GetSkillLabels() {
+  return describe("SBF::Abliity::GetSkillLabels()", []() {
+    return TestBundle(
+        {
+            it("should get skill labels",
+               []() {
+                 vector expected = kSkillLabels;
+                 vector actual = Ability::GetSkillLabels();
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetSkillsCount() {
-  return execute_suite(make_test_suite("SBF::Ability::GetSkillsCount()",
-                                       Ability::GetSkillsCount,
-                                       {
-                                           make_test("should get 10 skills", 10, make_tuple()),
-                                       }));
+TestBundle test_Ability_static_GetSkillsCount() {
+  return describe("SBF::Ability::GetSkillsCount()", []() {
+    return TestBundle(
+        {
+            it("should get 10 skills", []() { expect(Ability::GetSkillsCount()).toEqual(10); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetTalentLabel() {
-  return execute_suite(make_test_suite(
-      "SBF::Ability::GetTalentLabel(int)",
-      Ability::GetTalentLabel,
-      {
-          make_test("should get \"Acting\" for kTalentActingId", kTalentActingLabel, make_tuple(kTalentActingId)),
-          make_test(
-              "should get \"Alertness\" for kTalentAlertnessId", kTalentAlertnessLabel, make_tuple(kTalentAlertnessId)),
-          make_test(
-              "should get \"Athletics\" for kTalentAthleticsId", kTalentAthleticsLabel, make_tuple(kTalentAthleticsId)),
-          make_test("should get \"Brawl\" for kTalentBrawlId", kTalentBrawlLabel, make_tuple(kTalentBrawlId)),
-          make_test("should get \"Dodge\" for kTalentDodgeId", kTalentDodgeLabel, make_tuple(kTalentDodgeId)),
-          make_test("should get \"Empathy\" for kTalentEmpathyId", kTalentEmpathyLabel, make_tuple(kTalentEmpathyId)),
-          make_test("should get \"Intimidation\" for kTalentIntimidationId",
-                    kTalentIntimidationLabel,
-                    make_tuple(kTalentIntimidationId)),
-          make_test("should get \"Leadership\" for kTalentLeadershipId",
-                    kTalentLeadershipLabel,
-                    make_tuple(kTalentLeadershipId)),
-          make_test("should get \"Streetwise\" for kTalentStreetwiseId",
-                    kTalentStreetwiseLabel,
-                    make_tuple(kTalentStreetwiseId)),
-          make_test("should get \"Subterfuge\" for kTalentSubterfugeId",
-                    kTalentSubterfugeLabel,
-                    make_tuple(kTalentSubterfugeId)),
-          make_test("should get an empty string for an invalid id too small", string(), make_tuple(0)),
-          make_test("should get an empty string for an invalid id too large", string(), make_tuple(11)),
-      }));
+TestBundle test_Ability_static_GetTalentLabel() {
+  return describe("SBF::Ability::GetTalentLabel(int)", []() {
+    return TestBundle(
+        {
+            it("should get \"Acting\" for kTalentActingId",
+               []() { expect(Ability::GetTalentLabel(kTalentActingId)).toEqual(kTalentActingLabel); }),
+            it("should get \"Alertness\" for kTalentAlertnessId",
+               []() { expect(Ability::GetTalentLabel(kTalentAlertnessId)).toEqual(kTalentAlertnessLabel); }),
+            it("should get \"Athletics\" for kTalentAthleticsId",
+               []() { expect(Ability::GetTalentLabel(kTalentAthleticsId)).toEqual(kTalentAthleticsLabel); }),
+            it("should get \"Brawl\" for kTalentBrawlId",
+               []() { expect(Ability::GetTalentLabel(kTalentBrawlId)).toEqual(kTalentBrawlLabel); }),
+            it("should get \"Dodge\" for kTalentDodgeId",
+               []() { expect(Ability::GetTalentLabel(kTalentDodgeId)).toEqual(kTalentDodgeLabel); }),
+            it("should get \"Empathy\" for kTalentEmpathyId",
+               []() { expect(Ability::GetTalentLabel(kTalentEmpathyId)).toEqual(kTalentEmpathyLabel); }),
+            it("should get \"Intimidation\" for kTalentIntimidationId",
+               []() { expect(Ability::GetTalentLabel(kTalentIntimidationId)).toEqual(kTalentIntimidationLabel); }),
+            it("should get \"Leadership\" for kTalentLeadershipId",
+               []() { expect(Ability::GetTalentLabel(kTalentLeadershipId)).toEqual(kTalentLeadershipLabel); }),
+            it("should get \"Streetwise\" for kTalentStreetwiseId",
+               []() { expect(Ability::GetTalentLabel(kTalentStreetwiseId)).toEqual(kTalentStreetwiseLabel); }),
+            it("should get \"Subterfuge\" for kTalentSubterfugeId",
+               []() { expect(Ability::GetTalentLabel(kTalentSubterfugeId)).toEqual(kTalentSubterfugeLabel); }),
+            it("should get an empty string for an invalid id too small",
+               []() { expect(Ability::GetTalentLabel(0)).toEqual(string()); }),
+            it("should get an empty string for an invalid id too large",
+               []() { expect(Ability::GetTalentLabel(11)).toEqual(string()); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetTalentLabels() {
-  string no_errors = "no errors";
-  auto fnToTest = [no_errors]() {
-    ostringstream error_message;
-    vector expected = kTalentLabels;
-    vector actual = Ability::GetTalentLabels();
-    compare(error_message, expected, actual);
-    string error = error_message.str();
-    if (error.size() > 0) {
-      return error;
-    }
-    return no_errors;
-  };
-  return execute_suite(make_test_suite("SBF::Abliity::GetTalentLabels()",
-                                       fnToTest,
-                                       {
-                                           make_test("should get talent labels", no_errors, make_tuple()),
-                                       }));
+TestBundle test_Ability_static_GetTalentLabels() {
+  return describe("SBF::Abliity::GetTalentLabels()", []() {
+    return TestBundle(
+        {
+            it("should get talent labels",
+               []() {
+                 vector expected = kTalentLabels;
+                 vector actual = Ability::GetTalentLabels();
+                 ExpectEqualLists(actual, expected);
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_static_GetTalentsCount() {
-  return execute_suite(make_test_suite("SBF::Ability::GetTalentsCount()",
-                                       Ability::GetTalentsCount,
-                                       {
-                                           make_test("should get 10 talent", 10, make_tuple()),
-                                       }));
+TestBundle test_Ability_static_GetTalentsCount() {
+  return describe("SBF::Ability::GetTalentsCount()", []() {
+    return TestBundle(
+        {
+            it("should get 10 talent", []() { expect(Ability::GetTalentsCount()).toEqual(10); }),
+        },
+        DescribeOptions());
+  });
 }
 
-TestResults test_Ability_friend_operator_extract() {
-  return execute_suite(make_test_suite("SBF::Ability::operator<<",
-                                       [](const Ability& ability) {
-                                         ostringstream os;
-                                         os << ability;
-                                         return os.str();
-                                       },
-                                       {
-                                           make_test("should print knowledge bureaucracy",
-                                                     string("Ability: {id: 1, group_id: 3, label: \"Bureaucracy\"}"),
-                                                     make_tuple(Ability::FromIds(1, 3))),
-                                           make_test("should print knowledge computer",
-                                                     string("Ability: {id: 2, group_id: 3, label: \"Computer\"}"),
-                                                     make_tuple(Ability::FromIds(2, 3))),
-                                           make_test("should print knowledge finance",
-                                                     string("Ability: {id: 3, group_id: 3, label: \"Finance\"}"),
-                                                     make_tuple(Ability::FromIds(3, 3))),
-                                           make_test("should print knowledge investigation",
-                                                     string("Ability: {id: 4, group_id: 3, label: \"Investigation\"}"),
-                                                     make_tuple(Ability::FromIds(4, 3))),
-                                           make_test("should print knowledge law",
-                                                     string("Ability: {id: 5, group_id: 3, label: \"Law\"}"),
-                                                     make_tuple(Ability::FromIds(5, 3))),
-                                           make_test("should print knowledge linguistics",
-                                                     string("Ability: {id: 6, group_id: 3, label: \"Linguistics\"}"),
-                                                     make_tuple(Ability::FromIds(6, 3))),
-                                           make_test("should print knowledge medicine",
-                                                     string("Ability: {id: 7, group_id: 3, label: \"Medicine\"}"),
-                                                     make_tuple(Ability::FromIds(7, 3))),
-                                           make_test("should print knowledge occult",
-                                                     string("Ability: {id: 8, group_id: 3, label: \"Occult\"}"),
-                                                     make_tuple(Ability::FromIds(8, 3))),
-                                           make_test("should print knowledge politics",
-                                                     string("Ability: {id: 9, group_id: 3, label: \"Politics\"}"),
-                                                     make_tuple(Ability::FromIds(9, 3))),
-                                           make_test("should print knowledge science",
-                                                     string("Ability: {id: 10, group_id: 3, label: \"Science\"}"),
-                                                     make_tuple(Ability::FromIds(10, 3))),
-                                           make_test("should print skill animal ken",
-                                                     string("Ability: {id: 1, group_id: 2, label: \"Animal Ken\"}"),
-                                                     make_tuple(Ability::FromIds(1, 2))),
-                                           make_test("should print skill drive",
-                                                     string("Ability: {id: 2, group_id: 2, label: \"Drive\"}"),
-                                                     make_tuple(Ability::FromIds(2, 2))),
-                                           make_test("should print skill etiquette",
-                                                     string("Ability: {id: 3, group_id: 2, label: \"Etiquette\"}"),
-                                                     make_tuple(Ability::FromIds(3, 2))),
-                                           make_test("should print skill firearms",
-                                                     string("Ability: {id: 4, group_id: 2, label: \"Firearms\"}"),
-                                                     make_tuple(Ability::FromIds(4, 2))),
-                                           make_test("should print skill melee",
-                                                     string("Ability: {id: 5, group_id: 2, label: \"Melee\"}"),
-                                                     make_tuple(Ability::FromIds(5, 2))),
-                                           make_test("should print skill music",
-                                                     string("Ability: {id: 6, group_id: 2, label: \"Music\"}"),
-                                                     make_tuple(Ability::FromIds(6, 2))),
-                                           make_test("should print skill repair",
-                                                     string("Ability: {id: 7, group_id: 2, label: \"Repair\"}"),
-                                                     make_tuple(Ability::FromIds(7, 2))),
-                                           make_test("should print skill security",
-                                                     string("Ability: {id: 8, group_id: 2, label: \"Security\"}"),
-                                                     make_tuple(Ability::FromIds(8, 2))),
-                                           make_test("should print skill stealth",
-                                                     string("Ability: {id: 9, group_id: 2, label: \"Stealth\"}"),
-                                                     make_tuple(Ability::FromIds(9, 2))),
-                                           make_test("should print skill survival",
-                                                     string("Ability: {id: 10, group_id: 2, label: \"Survival\"}"),
-                                                     make_tuple(Ability::FromIds(10, 2))),
-                                           make_test("should print talent acting",
-                                                     string("Ability: {id: 1, group_id: 1, label: \"Acting\"}"),
-                                                     make_tuple(Ability::FromIds(1, 1))),
-                                           make_test("should print talent alertness",
-                                                     string("Ability: {id: 2, group_id: 1, label: \"Alertness\"}"),
-                                                     make_tuple(Ability::FromIds(2, 1))),
-                                           make_test("should print talent athletics",
-                                                     string("Ability: {id: 3, group_id: 1, label: \"Athletics\"}"),
-                                                     make_tuple(Ability::FromIds(3, 1))),
-                                           make_test("should print talent brawl",
-                                                     string("Ability: {id: 4, group_id: 1, label: \"Brawl\"}"),
-                                                     make_tuple(Ability::FromIds(4, 1))),
-                                           make_test("should print talent dodge",
-                                                     string("Ability: {id: 5, group_id: 1, label: \"Dodge\"}"),
-                                                     make_tuple(Ability::FromIds(5, 1))),
-                                           make_test("should print talent empathy",
-                                                     string("Ability: {id: 6, group_id: 1, label: \"Empathy\"}"),
-                                                     make_tuple(Ability::FromIds(6, 1))),
-                                           make_test("should print talent intimidation",
-                                                     string("Ability: {id: 7, group_id: 1, label: \"Intimidation\"}"),
-                                                     make_tuple(Ability::FromIds(7, 1))),
-                                           make_test("should print talent leadership",
-                                                     string("Ability: {id: 8, group_id: 1, label: \"Leadership\"}"),
-                                                     make_tuple(Ability::FromIds(8, 1))),
-                                           make_test("should print talent streetwise",
-                                                     string("Ability: {id: 9, group_id: 1, label: \"Streetwise\"}"),
-                                                     make_tuple(Ability::FromIds(9, 1))),
-                                           make_test("should print talent subterfuge",
-                                                     string("Ability: {id: 10, group_id: 1, label: \"Subterfuge\"}"),
-                                                     make_tuple(Ability::FromIds(10, 1))),
-                                       }));
+TestBundle test_Ability_friend_operator_extract() {
+  return describe("SBF::Ability::operator<<", []() {
+    auto fnToTest = [](const Ability& ability) {
+      ostringstream os;
+      os << ability;
+      return os.str();
+    };
+    return TestBundle(
+        {
+            it("should print knowledge bureaucracy",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(1, 3)))
+                     .toEqual(string("Ability: {id: 1, group_id: 3, label: \"Bureaucracy\"}"));
+               }),
+            it("should print knowledge computer",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(2, 3)))
+                     .toEqual(string("Ability: {id: 2, group_id: 3, label: \"Computer\"}"));
+               }),
+            it("should print knowledge finance",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(3, 3)))
+                     .toEqual(string("Ability: {id: 3, group_id: 3, label: \"Finance\"}"));
+               }),
+            it("should print knowledge investigation",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(4, 3)))
+                     .toEqual(string("Ability: {id: 4, group_id: 3, label: \"Investigation\"}"));
+               }),
+            it("should print knowledge law",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(5, 3)))
+                     .toEqual(string("Ability: {id: 5, group_id: 3, label: \"Law\"}"));
+               }),
+            it("should print knowledge linguistics",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(6, 3)))
+                     .toEqual(string("Ability: {id: 6, group_id: 3, label: \"Linguistics\"}"));
+               }),
+            it("should print knowledge medicine",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(7, 3)))
+                     .toEqual(string("Ability: {id: 7, group_id: 3, label: \"Medicine\"}"));
+               }),
+            it("should print knowledge occult",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(8, 3)))
+                     .toEqual(string("Ability: {id: 8, group_id: 3, label: \"Occult\"}"));
+               }),
+            it("should print knowledge politics",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(9, 3)))
+                     .toEqual(string("Ability: {id: 9, group_id: 3, label: \"Politics\"}"));
+               }),
+            it("should print knowledge science",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(10, 3)))
+                     .toEqual(string("Ability: {id: 10, group_id: 3, label: \"Science\"}"));
+               }),
+            it("should print skill animal ken",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(1, 2)))
+                     .toEqual(string("Ability: {id: 1, group_id: 2, label: \"Animal Ken\"}"));
+               }),
+            it("should print skill drive",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(2, 2)))
+                     .toEqual(string("Ability: {id: 2, group_id: 2, label: \"Drive\"}"));
+               }),
+            it("should print skill etiquette",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(3, 2)))
+                     .toEqual(string("Ability: {id: 3, group_id: 2, label: \"Etiquette\"}"));
+               }),
+            it("should print skill firearms",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(4, 2)))
+                     .toEqual(string("Ability: {id: 4, group_id: 2, label: \"Firearms\"}"));
+               }),
+            it("should print skill melee",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(5, 2)))
+                     .toEqual(string("Ability: {id: 5, group_id: 2, label: \"Melee\"}"));
+               }),
+            it("should print skill music",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(6, 2)))
+                     .toEqual(string("Ability: {id: 6, group_id: 2, label: \"Music\"}"));
+               }),
+            it("should print skill repair",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(7, 2)))
+                     .toEqual(string("Ability: {id: 7, group_id: 2, label: \"Repair\"}"));
+               }),
+            it("should print skill security",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(8, 2)))
+                     .toEqual(string("Ability: {id: 8, group_id: 2, label: \"Security\"}"));
+               }),
+            it("should print skill stealth",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(9, 2)))
+                     .toEqual(string("Ability: {id: 9, group_id: 2, label: \"Stealth\"}"));
+               }),
+            it("should print skill survival",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(10, 2)))
+                     .toEqual(string("Ability: {id: 10, group_id: 2, label: \"Survival\"}"));
+               }),
+            it("should print talent acting",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(1, 1)))
+                     .toEqual(string("Ability: {id: 1, group_id: 1, label: \"Acting\"}"));
+               }),
+            it("should print talent alertness",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(2, 1)))
+                     .toEqual(string("Ability: {id: 2, group_id: 1, label: \"Alertness\"}"));
+               }),
+            it("should print talent athletics",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(3, 1)))
+                     .toEqual(string("Ability: {id: 3, group_id: 1, label: \"Athletics\"}"));
+               }),
+            it("should print talent brawl",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(4, 1)))
+                     .toEqual(string("Ability: {id: 4, group_id: 1, label: \"Brawl\"}"));
+               }),
+            it("should print talent dodge",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(5, 1)))
+                     .toEqual(string("Ability: {id: 5, group_id: 1, label: \"Dodge\"}"));
+               }),
+            it("should print talent empathy",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(6, 1)))
+                     .toEqual(string("Ability: {id: 6, group_id: 1, label: \"Empathy\"}"));
+               }),
+            it("should print talent intimidation",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(7, 1)))
+                     .toEqual(string("Ability: {id: 7, group_id: 1, label: \"Intimidation\"}"));
+               }),
+            it("should print talent leadership",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(8, 1)))
+                     .toEqual(string("Ability: {id: 8, group_id: 1, label: \"Leadership\"}"));
+               }),
+            it("should print talent streetwise",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(9, 1)))
+                     .toEqual(string("Ability: {id: 9, group_id: 1, label: \"Streetwise\"}"));
+               }),
+            it("should print talent subterfuge",
+               [=]() {
+                 expect(fnToTest(Ability::FromIds(10, 1)))
+                     .toEqual(string("Ability: {id: 10, group_id: 1, label: \"Subterfuge\"}"));
+               }),
+        },
+        DescribeOptions());
+  });
 }
 
-int main(int argc, char* argv[]) {
-  TestResults results;
-
-  results += test_AbilityGroup_constructor();
-  results += test_AbilityGroup_constructor_int_string_string();
-  results += test_AbilityGroup_GetAbilityCount();
-  results += test_AbilityGroup_GetAbilityLabels();
-  results += test_AbilityGroup_id_getter();
-  results += test_AbilityGroup_id_setter();
-  results += test_AbilityGroup_plural_getter();
-  results += test_AbilityGroup_plural_setter();
-  results += test_AbilityGroup_singular_getter();
-  results += test_AbilityGroup_singular_setter();
-  results += test_AbilityGroup_operator_equal_to();
-  results += test_AbilityGroup_operator_not_equal_to();
-
-  results += test_AbilityGroup_static_FromId();
-  results += test_AbilityGroup_static_GetPluralLabels();
-  results += test_AbilityGroup_static_GetAbilityLabels();
-  results += test_AbilityGroup_static_GetCount();
-
-  results += test_AbilityGroup_friend_operator_extract();
-
-  results += test_Ability_constructor();
-  results += test_Ability_constructor_int_int_string();
-  results += test_Ability_group_id_getter();
-  results += test_Ability_group_id_setter();
-  results += test_Ability_id_getter();
-  results += test_Ability_id_setter();
-  results += test_Ability_label_getter();
-  results += test_Ability_label_setter();
-  results += test_Ability_operator_equal_to();
-  results += test_Ability_operator_not_equal_to();
-
-  results += test_Ability_static_FromIds();
-  results += test_Ability_static_FromKnowledgeId();
-  results += test_Ability_static_FromSkillId();
-  results += test_Ability_static_FromTalentId();
-  results += test_Ability_static_GetCount();
-  results += test_Ability_static_GetKnowledgeLabel();
-  results += test_Ability_static_GetKnowledgeLabels();
-  results += test_Ability_static_GetKnowledgesCount();
-  results += test_Ability_static_GetSkillLabel();
-  results += test_Ability_static_GetSkillLabels();
-  results += test_Ability_static_GetSkillsCount();
-  results += test_Ability_static_GetTalentLabel();
-  results += test_Ability_static_GetTalentLabels();
-  results += test_Ability_static_GetTalentsCount();
-
-  results += test_Ability_friend_operator_extract();
-
-  PrintResults(cout, results);
-
-  return results.failed() + results.errors();
+int main() {
+  return RunTests({
+      test_AbilityGroup_constructor(),
+      test_AbilityGroup_constructor_int_string_string(),
+      test_AbilityGroup_GetAbilityCount(),
+      test_AbilityGroup_GetAbilityLabels(),
+      test_AbilityGroup_id_getter(),
+      test_AbilityGroup_id_setter(),
+      test_AbilityGroup_plural_getter(),
+      test_AbilityGroup_plural_setter(),
+      test_AbilityGroup_singular_getter(),
+      test_AbilityGroup_singular_setter(),
+      test_AbilityGroup_operator_equal_to(),
+      test_AbilityGroup_operator_not_equal_to(),
+      test_AbilityGroup_static_FromId(),
+      test_AbilityGroup_static_GetPluralLabels(),
+      test_AbilityGroup_static_GetAbilityLabels(),
+      test_AbilityGroup_static_GetCount(),
+      test_AbilityGroup_friend_operator_extract(),
+      test_Ability_constructor(),
+      test_Ability_constructor_int_int_string(),
+      test_Ability_group_id_getter(),
+      test_Ability_group_id_setter(),
+      test_Ability_id_getter(),
+      test_Ability_id_setter(),
+      test_Ability_label_getter(),
+      test_Ability_label_setter(),
+      test_Ability_operator_equal_to(),
+      test_Ability_operator_not_equal_to(),
+      test_Ability_static_FromIds(),
+      test_Ability_static_FromKnowledgeId(),
+      test_Ability_static_FromSkillId(),
+      test_Ability_static_FromTalentId(),
+      test_Ability_static_GetCount(),
+      test_Ability_static_GetKnowledgeLabel(),
+      test_Ability_static_GetKnowledgeLabels(),
+      test_Ability_static_GetKnowledgesCount(),
+      test_Ability_static_GetSkillLabel(),
+      test_Ability_static_GetSkillLabels(),
+      test_Ability_static_GetSkillsCount(),
+      test_Ability_static_GetTalentLabel(),
+      test_Ability_static_GetTalentLabels(),
+      test_Ability_static_GetTalentsCount(),
+      test_Ability_friend_operator_extract(),
+  });
 }
